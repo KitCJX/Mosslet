@@ -1,0 +1,13 @@
+.build/
+.swiftpm/
+.DS_Store
+build/
+__pycache__/
+*.pyc
+xcuserdata/
+garden.json
+garden.lock
+api.sock
+api.lock
+.env
+.env.*
