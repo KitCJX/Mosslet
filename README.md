@@ -2,7 +2,7 @@
 
 **Raise a pixel pet in the corner of your Mac.** Plant a pear while the egg warms up, catch a fish on your first break, and come back in three days to see what your pet grew into.
 
-[Get started](#build-and-open-mosslet) · [How to play](docs/playing.md) · [Field guide](docs/adventures.md) · [CLI and HTTP API](docs/interfaces.md) · [ภาษาไทย](README.th.md)
+[Get started](#build-and-open-mosslet) · [How to play](docs/playing.md) · [Festivals](#festival-surprises) · [Field guide](docs/adventures.md) · [CLI and HTTP API](docs/interfaces.md) · [ภาษาไทย](README.th.md)
 
 ![A juvenile grows into a Berry Bunny, walks, eats a leaf, plays ball, takes a bubble bath and falls asleep beside a visitor](docs/images/mosslet.gif)
 
@@ -38,6 +38,19 @@ Mosslet starts in English. Switch to Thai under **Leaf menu → Language → ไ
 
 *All four games save after every turn. [Learn the rules and rewards](docs/adventures.md#how-to-win-a-round).*
 
+## Festival surprises
+
+**New in Mosslet 2.2** · Your pet dresses up for 16 occasions, including the anniversary of your family’s first egg.
+
+![A Tea Bear sends up hearts, a bunny hops among painted eggs, an otter splashes in a floral shirt, a finch dances in the snow and a crowned axolotl watches fireworks](docs/images/festivals.gif)
+
+*Valentine’s Day, Easter, Songkran, Christmas and New Year, in order. [Watch all 16 animations](docs/festival-gallery.md).*
+
+- **Try one now.** Open **Explore → Festivals → Preview → Songkran**. Use **Replay** to see the splash again. The little house stays on today’s date.
+- **Keep an outfit.** On the day itself, click **✦** in the little house. After hatching, solve the clue with Feed, Play or Clean. Every generation can wear what you find.
+
+[Check the calendar and open your wardrobe](docs/festivals.md) · [Play from the CLI or API](docs/interfaces.md#festival-outfits)
+
 ## What will your pet become?
 
 The egg hatches at **1 minute**, your pet becomes a juvenile at **24 hours**, and its adult form settles at **72 hours**. Try one experiment on your first generation.
@@ -50,11 +63,12 @@ There are [six animals and nine specialties](docs/adventures.md#shape-the-next-g
 
 ## Play from Terminal
 
-The app, CLI and optional HTTP server share one local save. After building, try these from the repository folder. The first two commands read your game. The third plays with your pet.
+The app, CLI and optional HTTP server share one local save. After building, try these from the repository folder. The first three commands show your pet, today’s goals and the festival wardrobe. The last one plays with your pet.
 
 ```sh
 ./build/Mosslet.app/Contents/Helpers/mosslet status
 ./build/Mosslet.app/Contents/Helpers/mosslet world today
+./build/Mosslet.app/Contents/Helpers/mosslet world festivals
 ./build/Mosslet.app/Contents/Helpers/mosslet play
 ```
 
@@ -62,7 +76,7 @@ Keep a house visible to see the reaction, or play entirely from the shell. The [
 
 ## Living on your desktop
 
-Both windows share one animation clock. **Reduce Motion** in macOS Accessibility settings keeps the art still. With both windows hidden, a ten-minute test recorded zero scene draws and zero game timer callbacks. The small house averaged **0.79% of one CPU core** on an M4 MacBook Air. See the [measurements and test conditions](Benchmarks/README.md).
+Both windows share one animation clock. **Reduce Motion** in macOS Accessibility settings keeps the art still. With both windows hidden, a ten-minute test of version 2.1 recorded zero scene draws and zero game timer callbacks. The small house averaged **0.79% of one CPU core** on an M4 MacBook Air. See the [measurements and test conditions](Benchmarks/README.md).
 
 Your pet lives in `~/Library/Application Support/Mosslet/garden.json`. To keep the game outside the checkout, quit it and copy `build/Mosslet.app` to Applications. **Upgrading from v1?** Quit older clients first. The first successful action backs up your old save before upgrading it. See [backups and upgrades](docs/playing.md#backups-and-upgrades).
 

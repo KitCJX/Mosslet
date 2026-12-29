@@ -7,6 +7,7 @@ enum GestureClip: Equatable {
     case eat(String)
     case play, clean
     case grow(Int)
+    case party(Occasion, preview: Bool)
     case tend(String)
     case game(String, won: Bool)
 
@@ -15,7 +16,7 @@ enum GestureClip: Equatable {
         case .idle: 0
         case .blink: 1
         case .walk: 16
-        case .grow: 18
+        case .grow, .party: 18
         case .game("train", _): 24
         default: 12
         }
@@ -46,6 +47,18 @@ struct MotionFrame: Equatable {
     var beat = 0
     var clip: GestureClip = .idle
     var index = 0
+
+    // A preview borrows the clock but never changes the live house's outfit.
+    func displayed(preview: Occasion? = nil) -> Self {
+        if case .party(let day, let sample) = clip {
+            return (sample ? preview == day : preview == nil) ? self : Self(beat: beat)
+        }
+        return preview == nil ? self : Self(beat: beat)
+    }
+    var celebration: Occasion? {
+        if case .party(let day, _) = clip { return day }
+        return nil
+    }
 
     var wave: Int { [0, 1, 2, 1, 0, -1, -2, -1][beat % 8] }
     var jump: Int { [0, 4, 7, 8, 7, 4][index % 6] }

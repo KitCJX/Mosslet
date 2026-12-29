@@ -164,6 +164,7 @@ public struct Estate: Codable, Equatable {
     public var log = [String]()
     public var last: Date?
     public var section: String?
+    public var pinnedOutfit: Occasion?
     var round: Round?
 
     public func count(_ key: String) -> Int { items[key, default: 0] }

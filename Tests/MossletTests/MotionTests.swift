@@ -22,7 +22,7 @@ final class MotionTests: XCTestCase {
         }
         for clip in [
             GestureClip.play, .walk(-1), .eat("leaf"), .clean, .blink, .tend("water"), .grow(0),
-            .game("reel", won: true),
+            .game("reel", won: true), .party(.christmas, preview: false),
         ] {
             var action = MotionFrame(clip: clip)
             for i in 0..<clip.length {
@@ -43,7 +43,7 @@ final class MotionTests: XCTestCase {
             motion.play(.play)
             XCTAssertEqual(motion.frame.clip, .play)
             motion.update(visible: visible, reduced: reduced, night: false, egg: false)
-            motion.play(.clean)
+            motion.play(.party(.easter, preview: true))
             XCTAssertFalse(motion.enabled)
             try? await Task.sleep(nanoseconds: 180_000_000)
             XCTAssertEqual(motion.frame, MotionFrame())
@@ -67,21 +67,36 @@ final class MotionTests: XCTestCase {
         garden.visibility(home: false, book: true)
         XCTAssertEqual(garden.motion.frame.clip, reduced ? .idle : .grow(0))
         garden.care(.play)
-        XCTAssertEqual(garden.motion.frame.clip, reduced ? .idle : .play)
+        let reaction = garden.festivals.found.first.map { GestureClip.party($0, preview: false) } ?? .play
+        XCTAssertEqual(garden.motion.frame.clip, reduced ? .idle : reaction)
         garden.visibility(home: true, book: true)
         garden.visibility(home: false, book: true)
-        XCTAssertEqual(garden.motion.frame.clip, reduced ? .idle : .play)
+        XCTAssertEqual(garden.motion.frame.clip, reduced ? .idle : reaction)
+        let previous = garden.festivals.found
         let external = try service.perform(.care(.feed(.leaf)))
         for _ in 0..<80 where garden.world != external {
             try await Task.sleep(nanoseconds: 20_000_000)
         }
         XCTAssertEqual(garden.world, external)
-        XCTAssertEqual(garden.motion.frame.clip, reduced ? .idle : .eat("leaf"))
+        let surprise = garden.festivals.found.first { !previous.contains($0) }
+        let reply = surprise.map { GestureClip.party($0, preview: false) } ?? .eat("leaf")
+        XCTAssertEqual(garden.motion.frame.clip, reduced ? .idle : reply)
         garden.visibility(home: false, book: false)
         XCTAssertFalse(garden.motion.enabled)
         garden.visibility(home: true, book: false)
         XCTAssertEqual(garden.motion.frame.clip, .idle)
         XCTAssertEqual(try service.read(), external)
+
+        let valentine = Calendar(identifier: .gregorian).date(
+            from: DateComponents(year: 2098, month: 2, day: 14, hour: 12))!
+        let festival = try service.perform(.care(.feed(.berry)), at: valentine)
+        for _ in 0..<80 where garden.world != festival {
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        XCTAssertEqual(garden.world, festival)
+        XCTAssertEqual(garden.motion.frame.clip, reduced ? .idle : .party(.valentine, preview: false))
+        garden.care(.feed(.berry))
+        XCTAssertEqual(garden.motion.frame.clip, reduced ? .idle : .eat("berry"))
         garden.visibility(home: false, book: false)
     }
 
@@ -133,6 +148,17 @@ final class MotionTests: XCTestCase {
             let home = Landscape(pet: pet, estate: world.estate, now: now, motion: motion)
                 .frame(width: width, height: width * 106 / 240)
             let still = try pixels(home, frame: MotionFrame())
+            var pictures = Set<Data>()
+            for event in Occasion.allCases {
+                let view = Landscape(pet: pet, estate: world.estate, now: now, motion: motion, preview: event)
+                    .frame(width: width, height: width * 106 / 240)
+                let frame = MotionFrame(clip: .party(event, preview: true), index: 3)
+                let preview = try pixels(view, frame: frame)
+                XCTAssertNotEqual(try pixels(view, frame: MotionFrame()), preview)
+                XCTAssertEqual(frame.displayed(), MotionFrame())
+                XCTAssertEqual(try pixels(home, frame: frame), try pixels(home, frame: MotionFrame()))
+                XCTAssertTrue(pictures.insert(preview).inserted)
+            }
             for clip in [GestureClip.play, .eat("berry"), .clean, .walk(1), .grow(0)] {
                 XCTAssertNotEqual(try pixels(home, frame: MotionFrame(clip: clip, index: 3)), still)
             }

@@ -3,23 +3,25 @@ import SwiftUI
 
 struct ExploreView: View {
     @ObservedObject var garden: Garden
-    @State private var tab = "today"
+    private var tab: String { garden.exploreTab }
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @State private var preview: Occasion?
     private let icons = [
         "today": "sun.max", "garden": "leaf", "games": "gamecontroller", "market": "basket",
         "trips": "map", "friends": "heart", "clinic": "cross.case", "kitchen": "fork.knife", "workshop": "hammer",
-        "atlas": "book",
+        "atlas": "book", "festivals": "gift",
     ]
 
     var body: some View {
         let guide = garden.world.fieldGuide(at: garden.now)
         let page = guide.activities.first { $0.id == tab } ?? guide.activities[0]
-        let showsHome = ["today", "garden", "workshop", "friends", "trips"].contains(tab)
+        let showsHome = ["today", "garden", "workshop", "friends", "trips", "festivals"].contains(tab)
         HStack(alignment: .top, spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 5) {
                     ForEach(guide.activities) { part in
                         Button {
-                            tab = part.id
+                            garden.exploreTab = part.id
                         } label: {
                             HStack(spacing: 7) {
                                 Image(systemName: icons[part.id] ?? "leaf").frame(width: 15)
@@ -40,7 +42,9 @@ struct ExploreView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         if !showsHome && tab != "games" {
-                            LivePortrait(pet: garden.pet, now: garden.now, motion: garden.motion, size: 44)
+                            LivePortrait(
+                                pet: garden.pet, now: garden.now, motion: garden.motion, size: 44,
+                                outfit: guide.festivals.outfit)
                         }
                         Text(page.title).font(.system(size: 23, weight: .bold, design: .serif))
                         Spacer()
@@ -48,11 +52,29 @@ struct ExploreView: View {
                         Text("\(guide.coins)").font(.headline.monospacedDigit()).accessibilityLabel(
                             "\(guide.coins) \(item("coin"))")
                     }
+                    if tab == "festivals" {
+                        HStack {
+                            Picker(gameText("Preview", "ตัวอย่าง"), selection: $preview) {
+                                Text(gameText("Live home", "บ้านจริง")).tag(Occasion?.none)
+                                ForEach(Occasion.allCases, id: \.self) { item in
+                                    Text(item.title).tag(Optional(item))
+                                }
+                            }
+                            .onChange(of: preview) {
+                                if let preview { garden.motion.play(.party(preview, preview: true)) }
+                            }
+                            if let preview, !reduced {
+                                Button(gameText("Replay", "ดูอีกครั้ง")) {
+                                    garden.motion.play(.party(preview, preview: true))
+                                }.buttonStyle(GardenButton())
+                            }
+                        }
+                    }
                     if showsHome {
                         if garden.bookVisible {
                             Landscape(
                                 pet: garden.pet, estate: garden.world.estate, now: garden.now,
-                                motion: garden.motion
+                                motion: garden.motion, festivals: guide.festivals, preview: preview
                             )
                             .aspectRatio(240.0 / 106, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 10))
                         }
@@ -60,17 +82,46 @@ struct ExploreView: View {
                     if garden.bookVisible, tab == "games" {
                         GameScene(guide: guide, pet: garden.pet, now: garden.now, motion: garden.motion)
                     }
-                    Text(page.description).font(.callout).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
-                    if let message = guide.log.first, tab == "today" || tab == guide.lastSection {
-                        Label(message, systemImage: "sparkle").font(.callout.weight(.medium))
-                            .padding(9).frame(maxWidth: .infinity, alignment: .leading).background(
-                                Color.soft, in: RoundedRectangle(cornerRadius: 8))
+                    if let preview {
+                        Text("\(preview.season) · \(preview.costume)").font(.headline)
+                        Text(
+                            gameText(
+                                "This preview won’t change your save. On the day, open Today for a clue.",
+                                "ตัวอย่างนี้ไม่เปลี่ยนเซฟ เมื่อถึงวันจริงให้เปิดหน้าวันนี้เพื่อดูคำใบ้")
+                        )
+                        .font(.callout).foregroundStyle(Color.muted)
+                        Button(gameText("Back to live home", "กลับบ้านจริง")) { self.preview = nil }
+                            .buttonStyle(GardenButton())
+                    } else {
+                        Text(page.description).font(.callout).lineSpacing(3).fixedSize(
+                            horizontal: false, vertical: true)
+                        if let message = guide.log.first, tab == "today" || tab == guide.lastSection {
+                            Label(message, systemImage: "sparkle").font(.callout.weight(.medium))
+                                .padding(9).frame(maxWidth: .infinity, alignment: .leading).background(
+                                    Color.soft, in: RoundedRectangle(cornerRadius: 8))
+                        }
+                        if tab == "games", guide.game == "fish" {
+                            ProgressView(value: Double(guide.tension), total: guide.owned.contains("net") ? 5 : 4)
+                                .tint(guide.tension >= 3 ? .orange : Color.moss)
+                        }
+                        if tab == "festivals" {
+                            Text(
+                                gameText(
+                                    "After hatching, use Feed, Play or Clean to solve a clue. Keep the outfit for your whole family. A chosen outfit stays on until you follow the calendar again.",
+                                    "เมื่อไข่ฟักแล้ว ให้อาหาร เล่น หรือเช็ดบ้านตามคำใบ้เพื่อเก็บชุดไว้ใช้ได้ทุกรุ่น ชุดที่เลือกจะอยู่จนกว่าจะกลับไปแต่งตามเทศกาล"
+                                )
+                            )
+                            .font(.callout).fixedSize(horizontal: false, vertical: true)
+                            ForEach(
+                                page.options.filter { option in
+                                    option.id == "wear-auto"
+                                        || guide.festivals.unlocked.contains { option.id == "wear-" + $0.rawValue }
+                                }
+                            ) { choice in tile(choice) }
+                        } else {
+                            options(page, guide)
+                        }
                     }
-                    if tab == "games", guide.game == "fish" {
-                        ProgressView(value: Double(guide.tension), total: guide.owned.contains("net") ? 5 : 4)
-                            .tint(guide.tension >= 3 ? .orange : Color.moss)
-                    }
-                    options(page, guide)
                     Divider()
                     Text(gameText("Backpack", "กระเป๋า")).font(.headline)
                     Text(
@@ -90,11 +141,12 @@ struct ExploreView: View {
                     }
                 }.padding(18).frame(maxWidth: .infinity, alignment: .leading)
             }.id(tab)
-        }
+        }.onChange(of: tab) { preview = nil }
     }
 
     private func ready(_ id: String, _ guide: FieldGuide) -> Bool {
         switch id {
+        case "festivals": return guide.festivals.found.count < guide.festivals.active.count
         case "clinic": return guide.illness != nil
         case "garden": return (guide.plot?.ready ?? .distantFuture) <= garden.now
         case "trips": return (guide.trip?.ready ?? .distantFuture) <= garden.now

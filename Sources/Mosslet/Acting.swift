@@ -10,10 +10,10 @@ extension MotionFrame {
     // The 40-pixel sprite has its feet on row 34. Draw props in the same local grid.
     func actor(
         _ pet: Pet, at now: Date, center: CGFloat, floor: CGFloat, scale: CGFloat, sleeping: Bool,
-        canvas: GraphicsContext
+        outfit: Occasion? = nil, sample: Bool = false, canvas: GraphicsContext
     ) {
         var c = canvas
-        let kind = previousKind ?? Art.kind(pet, at: now)
+        let kind = previousKind ?? max(sample ? 1 : 0, Art.kind(pet, at: now))
         let resting = sleeping && clip == .idle
         var pose = resting ? 2 : 0
         var lift = 0
@@ -38,6 +38,31 @@ extension MotionFrame {
             pose = index < 6 ? 5 : 2
         case .grow:
             if index < 8 { shift = index % 2 == 0 ? 1 : -1 } else { lift = [1, 5, 8, 9, 9, 7, 4, 1, 0, 0][index - 8] }
+        case .party(let event, _):
+            switch event {
+            case .valentine, .anniversary, .earth:
+                shift = [0, -2, -3, -2, 0, 2, 3, 2, 0][index / 2]
+                pose = index < 5 ? 2 : 4
+                lift = index < 12 ? 0 : jump / 2
+            case .easter, .cat, .children:
+                lift = jump
+                shift = index < 9 ? -index : index - 18
+                flip = index >= 9
+                pose = lift > 0 ? 1 : 0
+            case .songkran, .ocean:
+                shift = [0, 2, 0, -2][index % 4]
+                pose = index < 12 ? 5 : 4
+                lift = index < 12 ? jump / 2 : jump
+            case .christmas, .lunar, .mosslet, .pi:
+                let step = index / 3
+                lift = jump / 2
+                shift = [0, -3, 0, 3, 0, 0][step]
+                flip = step == 2 || step == 3
+                pose = index < 12 ? index % 2 : 4
+            case .newYear, .moon, .stars, .halloween:
+                lift = [0, 0, 0, 0, 1, 4, 7, 9, 10, 10, 9, 8, 7, 5, 3, 1, 0, 0][index]
+                pose = index < 4 ? 2 : 4
+            }
         case .game(let move, let win):
             lift = win ? jump : (index < 6 && move != "slack" ? jump / 2 : 0)
             pose = win ? 4 : (lift > 0 ? 1 : 0)
@@ -68,8 +93,12 @@ extension MotionFrame {
         }
         if kind != 0 {
             plumage(
-                previousKind == nil ? pet.life.adult ?? .wild : .wild, pet.life.mark, x: 20,
+                previousKind == nil && outfit == nil ? pet.life.adult ?? .wild : .wild, pet.life.mark, x: 20,
                 y: resting && twitch ? 19 : 20, unit: 1, canvas: &c)
+        }
+
+        if let outfit {
+            outfit.dress(kind: kind, twitch: twitch, beat: beat, canvas: &c)
         }
 
         func draw(_ rows: [String], _ x: Int, _ y: Int) { pixels(rows, CGFloat(x), CGFloat(y), 1, &c) }

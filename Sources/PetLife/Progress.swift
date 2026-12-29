@@ -37,6 +37,9 @@ extension Board {
                 + gameText(
                     "Likes \(pet.favorite.title) · \(pet.habit) · Bond \(pet.life.trust) · Courage \(pet.life.courage)",
                     "ชอบ\(pet.favorite.title) · \(pet.habit) · สนิท \(pet.life.trust) · กล้า \(pet.life.courage)"))
+        if !festivals.active.isEmpty {
+            pages[pages.count - 1].description += "\n" + festivals.hints
+        }
         if pet.life.trust >= 5 && land.dates["favor"] != date {
             let prefersMorning = pet.life.mornings >= pet.life.evenings
             let awake = prefersMorning ? hour < 12 : hour >= 12

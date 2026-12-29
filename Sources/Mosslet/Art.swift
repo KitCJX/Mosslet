@@ -71,21 +71,29 @@ struct Landscape: View {
     let estate: Estate
     let now: Date
     @ObservedObject var motion: SceneMotion
+    var festivals: FestivalDay? = nil
+    var preview: Occasion? = nil
 
     var body: some View {
         let night = World.sleeping(at: now)
-        let frame = motion.frame
+        let frame = motion.frame.displayed(preview: preview)
+        let special = frame.celebration ?? preview ?? festivals?.scene
+        let costume = frame.celebration ?? preview ?? festivals?.outfit
         Canvas { context, size in
             EnergyAudit.shared.draws += 1
             context.scaleBy(x: size.width / 240, y: size.height / 106)
             let background = Art.scenes[pet.habitat.rawValue + (night ? "-night" : "")]!
             context.draw(Art.image(background), in: CGRect(x: 0, y: 0, width: 240, height: 106))
+            special?.decorate(frame, night: night, canvas: &context)
             sceneDetails(estate, pet: pet, now: now, frame: frame, canvas: &context)
             let x = 120 + frame.stride
             let shadow = CGRect(x: x - 14, y: 91, width: 28, height: 4)
             context.fill(SwiftUI.Path(ellipseIn: shadow), with: .color(.forest.opacity(0.24)))
-            frame.actor(pet, at: now, center: x, floor: 94, scale: 1.4, sleeping: night, canvas: context)
+            frame.actor(
+                pet, at: now, center: x, floor: 94, scale: 1.4, sleeping: night && preview == nil, outfit: costume,
+                sample: preview != nil, canvas: context)
         }
+        .accessibilityValue([special?.title, costume?.costume].compactMap { $0 }.joined(separator: " · "))
         .accessibilityLabel(
             "\(pet.habitat.title) · \(pet.form?.title ?? pet.stage(at: now).title) · \(night ? gameText("Night", "กลางคืน") : gameText("Daytime", "กลางวัน"))"
         )
@@ -97,14 +105,15 @@ struct LivePortrait: View {
     let now: Date
     @ObservedObject var motion: SceneMotion
     var size: CGFloat = 60
+    var outfit: Occasion? = nil
 
     var body: some View {
-        let frame = motion.frame
+        let frame = motion.frame.displayed()
         Canvas { context, size in
             let pixel = size.width / 52
             frame.actor(
                 pet, at: now, center: size.width / 2 + frame.stride / 6 * pixel, floor: 46 * pixel,
-                scale: pixel, sleeping: World.sleeping(at: now), canvas: context)
+                scale: pixel, sleeping: World.sleeping(at: now), outfit: frame.celebration ?? outfit, canvas: context)
         }.frame(width: size, height: size).accessibilityHidden(true)
     }
 }

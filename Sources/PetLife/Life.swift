@@ -171,7 +171,7 @@ public struct Family: Codable, Identifiable, Equatable {
     public let childID: UUID
     public let hatched: Date
 }
-public enum Care {
+public enum Care: Equatable {
     case feed(Food)
     case move(Habitat)
     case play, clean
@@ -204,6 +204,7 @@ public struct World: Codable, Equatable {
         case .play: pet.play()
         case .clean: pet.clean()
         }
+        discoverSurprises(care, at: pet.settled)
     }
     @discardableResult
     public mutating func breed(with id: UUID, at now: Date) -> Bool {

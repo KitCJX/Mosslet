@@ -25,6 +25,7 @@ final class Garden: ObservableObject {
     @Published private(set) var now = Date()
     let motion = SceneMotion()
     @Published var problem: String?
+    @Published var exploreTab = "today"
     @Published var page: Page = .habitat
     @Published private(set) var response = ""
     private let service: GameService
@@ -34,6 +35,7 @@ final class Garden: ObservableObject {
     private var clockTimer: Timer?
     private var noticeUntil = Date.distantPast
     var pet: Pet { world.pet.observed(at: now) }
+    var festivals: FestivalDay { world.festivals(at: now) }
     var night: Bool { World.sleeping(at: now) }
 
     init(service: GameService = GameService()) throws {
@@ -138,6 +140,11 @@ final class Garden: ObservableObject {
             response = gameText("A new egg has arrived!", "ไข่รุ่นใหม่มาถึงแล้ว")
             clip = .tend("egg")
             page = .habitat
+        } else if let surprise = festivals.found.first(where: {
+            previous.estate.dates[$0.stamp] != latest.estate.dates[$0.stamp]
+        }) {
+            response = "✦ " + surprise.costume
+            clip = .party(surprise, preview: false)
         } else if activity {
             response = latest.estate.log.first ?? ""
             clip = .activity(from: previous, to: latest)

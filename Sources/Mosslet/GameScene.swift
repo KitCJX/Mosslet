@@ -8,7 +8,7 @@ struct GameScene: View {
     @ObservedObject var motion: SceneMotion
 
     var body: some View {
-        let frame = motion.frame
+        let frame = motion.frame.displayed()
         let game = guide.game ?? frame.game
         let backdrop = game == "fish" ? "water" : (game == "train" ? "sky" : "meadow")
         let night = World.sleeping(at: now)
@@ -19,7 +19,7 @@ struct GameScene: View {
             ctx.draw(Art.image(scene), in: CGRect(x: 0, y: -30, width: 200, height: 88))
             frame.actor(
                 pet, at: now, center: 46 + frame.stride / 3, floor: 48, scale: 1.1,
-                sleeping: night && game == nil, canvas: ctx)
+                sleeping: night && game == nil, outfit: frame.celebration ?? guide.festivals.outfit, canvas: ctx)
             frame.props(game, guide, canvas: &ctx)
         }.frame(maxWidth: .infinity).aspectRatio(200 / 58.0, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 10)).accessibilityHidden(true)

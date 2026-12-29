@@ -113,9 +113,21 @@ struct HomeView: View {
             ZStack(alignment: .bottomLeading) {
                 if garden.homeVisible {
                     Landscape(
-                        pet: garden.pet, estate: garden.world.estate, now: garden.now, motion: garden.motion)
+                        pet: garden.pet, estate: garden.world.estate, now: garden.now, motion: garden.motion,
+                        festivals: garden.festivals)
                 } else {
                     Color.clear
+                }
+                if let event = garden.festivals.scene {
+                    Button("✦ " + event.title) {
+                        garden.exploreTab = "today"
+                        book(.explore)
+                    }
+                    .buttonStyle(.plain).font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(Color.paper).padding(.horizontal, 6).padding(.vertical, 3)
+                    .background(Color.forest.opacity(0.85), in: Capsule()).padding(5)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .help(gameText("Find the festival clue in Today", "ดูคำใบ้เทศกาลที่หน้าวันนี้"))
                 }
                 if !garden.response.isEmpty || garden.pet.stage(at: garden.now) == .egg {
                     Text(
@@ -183,7 +195,7 @@ struct JournalWindow: View {
     @ViewBuilder private var guide: some View {
         let stage = pet.stage(at: garden.now)
         HStack {
-            LivePortrait(pet: pet, now: garden.now, motion: garden.motion)
+            LivePortrait(pet: pet, now: garden.now, motion: garden.motion, outfit: garden.festivals.outfit)
             header(
                 gameText("How to play", "วิธีเล่น"),
                 "\(gameText("Generation", "รุ่น")) \(garden.world.generation) · \(pet.adultName ?? stage.title) · \(pet.habitat.title)"
@@ -231,6 +243,11 @@ struct JournalWindow: View {
                 "เลือกทุ่งหญ้า ริมน้ำ หรือฟากฟ้าที่หน้าบ้าน เมื่อครบ 72 ชั่วโมง ถิ่นที่อยู่นานที่สุดและอาหารที่กินบ่อยที่สุดจะกำหนดร่าง ดูเวลาและจำนวนมื้อในสมุดสายพันธุ์ และดูแนวโน้มความสามารถพิเศษในสำรวจ → บันทึก"
             ))
         guideStep(
+            "gift", gameText("Look for festival clues", "ตามหาคำใบ้เทศกาล"),
+            gameText(
+                "On special days, check Explore → Today. Solve a clue with Feed, Play or Clean to keep the outfit. Preview scenes anytime in Explore → Festivals.",
+                "วันพิเศษให้เปิดสำรวจ → วันนี้ แล้วลองให้อาหาร เล่น หรือเช็ดบ้านตามคำใบ้เพื่อเก็บชุด ดูตัวอย่างฉากได้ที่สำรวจ → เทศกาล"))
+        guideStep(
             "moon.stars", gameText("Let time pass", "พักได้ตามสบาย"),
             gameText(
                 "Your pet sleeps from 10 PM to 7 AM and grows even when you quit. Empty bars are safe. Use − to hide the house and the leaf menu to bring it back.",
@@ -267,7 +284,9 @@ struct JournalWindow: View {
         }
         Group {
             if garden.bookVisible {
-                Landscape(pet: pet, estate: garden.world.estate, now: garden.now, motion: garden.motion)
+                Landscape(
+                    pet: pet, estate: garden.world.estate, now: garden.now, motion: garden.motion,
+                    festivals: garden.festivals)
             } else {
                 Color.clear
             }
@@ -333,7 +352,7 @@ struct JournalWindow: View {
     @ViewBuilder private var journal: some View {
         let known = Set(records.compactMap(\.form))
         HStack {
-            LivePortrait(pet: pet, now: garden.now, motion: garden.motion)
+            LivePortrait(pet: pet, now: garden.now, motion: garden.motion, outfit: garden.festivals.outfit)
             header(
                 gameText("Species journal", "สมุดสายพันธุ์"),
                 gameText("\(known.count) of 6 adult forms discovered", "\(known.count) / 6 ร่างที่เลี้ยงจนโต"))
@@ -414,7 +433,7 @@ struct JournalWindow: View {
                 "Generation \(garden.world.generation) · Color and eyes are inherited independently.",
                 "รุ่นที่ \(garden.world.generation) · สีและดวงตาถ่ายทอดแยกกัน"))
         HStack {
-            LivePortrait(pet: pet, now: garden.now, motion: garden.motion)
+            LivePortrait(pet: pet, now: garden.now, motion: garden.motion, outfit: garden.festivals.outfit)
             VStack(alignment: .leading) {
                 Text(pet.adultName ?? pet.stage(at: garden.now).title).font(.headline)
                 Text("\(pet.genes.fur.title) · \(pet.genes.eyes.title)").font(.caption)

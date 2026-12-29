@@ -39,6 +39,8 @@ flowchart LR
 | Read and action transactions shared by the GUI and CLI | [GameService.swift](../Sources/PetLife/GameService.swift) |
 | Save format, file locking and atomic replacement | [SaveFile.swift](../Sources/PetLife/SaveFile.swift) |
 | Visibility, growth and external save updates | [Garden.swift](../Sources/Mosslet/Garden.swift) |
+| Festival dates, clues and wardrobe | [Festivals.swift](../Sources/PetLife/Festivals.swift) |
+| Outfits and celebrations | [FestivalArt.swift](../Sources/Mosslet/FestivalArt.swift) and [FestivalScenes.swift](../Sources/Mosslet/FestivalScenes.swift) |
 | Animation timing and action selection | [Motion.swift](../Sources/Mosslet/Motion.swift) |
 | Pet poses, surroundings and game props | [Acting.swift](../Sources/Mosslet/Acting.swift) · [Scenery.swift](../Sources/Mosslet/Scenery.swift) · [GameScene.swift](../Sources/Mosslet/GameScene.swift) |
 | CLI parsing, output and HTTP routing | [MossletCLI](../Sources/MossletCLI/) |
@@ -63,6 +65,8 @@ The normal save is `~/Library/Application Support/Mosslet/garden.json`. A direct
 
 [Artwork/draw.py](../Artwork/draw.py) draws the habitat backgrounds, sprite atlas and app icon. To regenerate them, run `python3 Artwork/draw.py` in a Python environment with Pillow installed. Then run the normal build script to package the new PNGs. The art generator is a development tool and the shipped app loads the PNGs directly.
 
+The [festival gallery](festival-gallery.md) shows the same SwiftUI `Landscape` and `GestureClip.party` frames as the app. The GIFs live under [docs/images](images/) and stay out of the app bundle. To check an outfit in the app, choose **Explore → Festivals → Preview**. Keep the corner home visible to confirm it stays on the live date. Use `swift test -c release --filter FestivalTests` to check actual unlock dates without changing your Mac’s clock.
+
 ## Animation and energy
 
 Both houses and the live portrait observe the same `SceneMotion`. Only drawing views subscribe to its frames. Keep game decisions and field guide construction outside the frame callback. The scene uses a 240 × 106 grid and the pet uses a 40 × 40 sprite with its feet on row 34. Shared stamps use the palette in `Scenery.swift`. The GIFs in this repository are previews and stay outside the application bundle.
@@ -81,5 +85,6 @@ Run `swift test -c release --filter MotionTests` for viewport rendering, the sha
 - [WorldLife](../Sources/PetLife/WorldLife.swift) holds the household and individual histories. [Progress](../Sources/PetLife/Progress.swift) provides chapters, the calendar and adult forecast.
 - [Games](../Sources/PetLife/Games.swift), [Homestead](../Sources/PetLife/Homestead.swift), [Discovery](../Sources/PetLife/Discovery.swift) and [Extras](../Sources/PetLife/Extras.swift) define individual choices. Add a move beside its prerequisites and effect. Its ID is a public API. Add a test for the success and refusal cases.
 - A v1 read is side-effect free. The first successful mutation backs up the old file beside it and writes version 2 atomically. An existing backup is preserved. Keep older binaries away from the new save. To roll back, quit every client, keep a copy of the current file and restore the pre-upgrade backup as `garden.json`. Later progress remains in the v2 copy.
-- [WorldTests](../Tests/PetLifeTests/WorldTests.swift) injects dates to cover the 54 base and specialty combinations, game rules, clinics, friends, all four festivals and persistent jobs. The [interface suite](../Tools/test-interfaces.py) drives the packaged CLI and server through nine chapters and a new generation, including a race for a single harvest. It adjusts deadlines only inside a temporary save. The production API has no time override.
+- [WorldTests](../Tests/PetLifeTests/WorldTests.swift) injects dates to cover the 54 base and specialty combinations, game rules, clinics, friends, all four seasonal pie contests and persistent jobs. The [interface suite](../Tools/test-interfaces.py) drives the packaged CLI and server through nine chapters and a new generation, including a race for a single harvest. It adjusts deadlines only inside a temporary save. The production API has no time override.
+- [FestivalTests](../Tests/PetLifeTests/FestivalTests.swift) checks each occasion, local midnight, shared dates, annual repeats and outfit persistence. The calendar reads the family’s first egg and the local day at the game’s effective time. Existing version 2 saves default to calendar outfits. Discoveries use one year per occasion in `Estate.dates` and an optional `pinnedOutfit`. The preview stays in SwiftUI and uses the existing motion timer.
 - [Desktop measurements](../Benchmarks/README.md) include the 2.1 animation traces and the earlier baselines.

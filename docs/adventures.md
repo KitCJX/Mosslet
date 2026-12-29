@@ -2,7 +2,7 @@
 
 [Mosslet](../README.md) · [How to play](playing.md) · [CLI and API](interfaces.md) · [คู่มือภาษาไทย](playing.th.md)
 
-[Games](#how-to-win-a-round) · [Recipes](#cook-and-craft) · [Visitors and care](#build-a-home-and-make-friends) · [Expeditions](#take-a-trip) · [Evolution](#shape-the-next-generation)
+[Festival calendar](festivals.md) · [Animation gallery](festival-gallery.md) · [Games](#how-to-win-a-round) · [Recipes](#cook-and-craft) · [Visitors and care](#build-a-home-and-make-friends) · [Expeditions](#take-a-trip) · [Evolution](#shape-the-next-generation)
 
 For a first playthrough, follow [your first catch](playing.md#your-first-catch) and the [chapter walkthrough](playing.md#all-nine-chapters). Come back here to plan your next animal, find a missing ingredient or check what a skill does.
 
@@ -27,7 +27,7 @@ Choose **Kitchen** to make a dish or tonic. The result goes into your Backpack. 
 
 | Item | Ingredients | Use |
 |---|---|---|
-| Pear pie | 2 Sun pears | Berry meal, +2 Ember. Also accepted at festivals. |
+| Pear pie | 2 Sun pears | Berry meal, +2 Ember. Also accepted in seasonal pie contests. |
 | Fish soup | 1 River fish and 1 Mint | Leaf meal, +2 Tide. |
 | Mint tonic | 2 Mint | Treat River chills in Cell clinic. |
 | Moon jam | 1 Sun pear and 1 Moonfruit | Win the cooking round for a Berry meal worth +2 Lunar. A miss gives a pie. |

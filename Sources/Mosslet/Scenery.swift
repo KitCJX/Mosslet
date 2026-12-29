@@ -4,6 +4,9 @@ import SwiftUI
 // Palette and grid shared by the small house and journal portraits.
 private let palette: [Character: Color] = [
     "k": .forest, "o": Color(hex: 0xb77647), "w": Color(hex: 0xfff4ce), "y": Color(hex: 0xffcb54),
+    "u": Color(hex: 0xf4fffd), "c": Color(hex: 0x8fe6ed), "i": Color(hex: 0x385582),
+    "h": Color(hex: 0xffadc1), "a": Color(hex: 0xff984e), "l": Color(hex: 0xbce479),
+    "d": Color(hex: 0xa0394a), "v": Color(hex: 0x624374), "t": Color(hex: 0x38756a),
     "r": Color(hex: 0xe27567), "b": Color(hex: 0x61babb), "g": Color(hex: 0x6ca753), "p": Color(hex: 0xab8ada),
 ]
 func pixels(_ rows: [String], _ x: CGFloat, _ y: CGFloat, _ unit: CGFloat, _ canvas: inout GraphicsContext) {

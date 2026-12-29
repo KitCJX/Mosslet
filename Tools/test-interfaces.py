@@ -1,6 +1,7 @@
 """Run against a packaged CLI, with a disposable save and no desktop session required."""
 import concurrent.futures
 import contextlib
+import datetime
 import http.client
 import itertools
 import json
@@ -236,6 +237,22 @@ def run(save):
             request("POST", "breed", {"mate": mates[0]["id"]}, 409)
             assert len(cli("journal")["records"]) == 2
             assert sum(row["discovered"] for row in request("GET", "journal")["species"]) == 1
+            # Simulate Songkran only in the disposable family's monotonic game clock.
+            world = json.loads(path.read_text())
+            swift_epoch = datetime.datetime(2001, 1, 1, tzinfo=datetime.timezone.utc)
+            world["land"]["last"] = (datetime.datetime(2098, 4, 14, 12).astimezone() - swift_epoch).total_seconds()
+            world["land"]["dates"].pop("keepsake-songkran", None)
+            path.write_text(json.dumps(world))
+            assert "Songkran" in cli("world", "festivals")["description"]
+            before = path.read_bytes()
+            assert move("wear-songkran", 409)["error"]["code"] == "unavailable"
+            assert path.read_bytes() == before
+            cli("clean")
+            day = request("GET", "world")["festivals"]
+            assert "songkran" in day["found"] and "songkran" in day["unlocked"]
+            assert move("wear-songkran")["festivals"]["pinned"] == "songkran"
+            assert "wear-auto" in available(cli("world"))
+            assert "pinned" not in cli("do", "wear-auto")["festivals"]
         finally:
             server.terminate()
             server.wait(timeout=5)
@@ -244,4 +261,4 @@ def run(save):
 
 with tempfile.TemporaryDirectory(prefix="mosslet-", dir="/tmp") as tmp:
     run(Path(tmp))
-print("Passed headless CLI and HTTP gameplay, English and Thai reports, migration, nine chapters, lineage, 32 concurrent plays and 6 competing harvests.")
+print("Passed headless CLI and HTTP gameplay, English and Thai reports, migration, nine chapters, festival outfits, lineage, 32 concurrent plays and 6 competing harvests.")

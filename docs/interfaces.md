@@ -27,6 +27,7 @@ The CLI and API default to English independently of the desktop language. Use `M
 | Command | Effect |
 |---|---|
 | `mosslet world [section]` | Inspect [Explore activities](#explore-from-scripts), inventory and choices. |
+| `mosslet world festivals` | See today’s clues, dates and [outfit choices](#festival-outfits). |
 | `mosslet do <action>` | Take one Explore turn. |
 | `mosslet status` | Show the current generation, stage, habitat and needs. The first read of a new save creates an egg. |
 | `mosslet feed berry` or `mosslet feed leaf` | Feed the current pet after it hatches. |
@@ -57,7 +58,7 @@ The socket carries the HTTP connection. The server listens only on that socket. 
 
 | Method and path | Request | Successful response |
 |---|---|---|
-| `GET /v1/world` | — | All ten Explore sections, options, events and progress |
+| `GET /v1/world` | — | All eleven Explore sections, options, events and progress |
 | `POST /v1/do` | `{"action":"plant"}` | Updated world snapshot |
 | `GET /v1/status` | — | Current status |
 | `GET /v1/journal` | — | `species` with discovery hints and `records` in generation order |
@@ -159,8 +160,41 @@ for page in json.load(sys.stdin)["activities"]:
 | `trips` | `go-grove`, `go-reef`, `go-peak`, `go-moon`, `detour`, `return` |
 | `friends` | `greet`, `gift`, `invite-pip`, `nest`, `hatch`, `call-puff`, `rest-pal` |
 | `clinic` | `scan` → `heal1`…`heal9` |
+| `festivals` | `wear-songkran`, `wear-new-year` and other unlocked outfits, `wear-auto` to restore calendar changes |
 | `atlas` | Read the forecast, collection, adult bonuses and recent events |
 
 For a client that draws its own UI, use `inventory`, `coins`, `owned`, `friends`, `skills`, `mark`, `affinity`, `path`, `totals` and `chapter` (number completed). `plot`, `trip` and `nest` have ISO 8601 `ready` dates while active. `game` identifies a round. `progress` contains the moves so far. Fishing uses `tension` and the indexed pull strengths in `pattern`. Echo hides `pattern` after `hide`. Jam reports the target in `pattern[0]` and current heat in `tension`. A treasure dig adds one Manhattan distance to `clues` per move. After a scan, `cells` contains nine entries in row order with one affected cell marked `1`. Empty optional fields may be absent. The latest twelve `log` entries retain the language of the action that created them.
 
 `hatch` refers to a companion. Only `breed <mate-id>` changes the family generation. See [the player guide](playing.md) for chapter goals and [the field guide](adventures.md) for rewards, cooldowns and progression.
+
+## Festival outfits
+
+Run `mosslet world festivals` for current clues, unlocks and dates. Use `mosslet world --json` or `GET /v1/world` for the complete report. The top-level `festivals` object uses stable event IDs in both languages.
+
+| Key | Meaning |
+|---|---|
+| `active` | Occasions today in display order. The first supplies the scene. |
+| `found` | Active clues already solved for this occurrence. |
+| `unlocked` | Outfits the family has collected across generations. |
+| `pinned` | Optional outfit chosen by the player. |
+| `outfit` | Current visible outfit. Omitted if there’s no pin or celebration. |
+
+For example, after solving the Songkran clue and choosing its outfit, a family with just that one discovery sees the following in `world` during Songkran.
+
+```json
+{
+  "festivals": {
+    "active": ["songkran"],
+    "found": ["songkran"],
+    "unlocked": ["songkran"],
+    "pinned": "songkran",
+    "outfit": "songkran"
+  }
+}
+```
+
+After the event, `active` and `found` become empty until the next occasion. The family keeps `unlocked`. An outfit you pin stays on until you change it or run `mosslet do wear-auto`.
+
+Use the ordinary `move`, `feed`, `play` and `clean` actions to solve clues after hatching. Read the world again after care. The existing `festival` action enters the seasonal pie contest, which has its own rewards.
+
+Once the family has collected the Songkran outfit, run `mosslet do wear-songkran` or send `{"action":"wear-songkran"}` to `POST /v1/do`. Inspect `activities` for the enabled choices. `wear-auto` appears when an outfit is pinned. A locked choice returns `unavailable` and leaves the save alone. The [preview](festivals.md#see-a-celebration-today) is a desktop view. No command changes the date.

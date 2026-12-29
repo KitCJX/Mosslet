@@ -7,6 +7,7 @@ let help = gameText(
     Mosslet · Care for your pet from Terminal
 
       mosslet world [section]        View the world, costs, hints and available moves
+      mosslet world festivals        Find today's clues and family outfits
       mosslet do <action>            Take one turn, e.g. mosslet do fish
       mosslet status                 Check your pet’s stage, needs and habitat
       mosslet feed berry|leaf        Feed your pet
@@ -27,6 +28,7 @@ let help = gameText(
     Mosslet · เลี้ยงน้องผ่าน Terminal
 
       mosslet world [section]        ดูโลก ราคา และตัวเลือก
+      mosslet world festivals        ดูคำใบ้เทศกาลและชุดที่สะสม
       mosslet do <action>            ทำกิจกรรม เช่น mosslet do fish
       mosslet status                 ดูวัย ความอิ่ม ความสุข และถิ่นที่อยู่
       mosslet feed berry|leaf        ให้อาหาร

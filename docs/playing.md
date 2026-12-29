@@ -11,6 +11,7 @@
 | In the little house | What happens |
 |---|---|
 | Drag **Mosslet** | Move the house to a quiet spot on your screen. |
+| **✦** on a special day | Open Today for a clue. [Find a festival outfit](festivals.md) with a care action after hatching. |
 | **Globe** | Open Explore. Start with Today to see the next chapter. |
 | **?** | Get a suggestion for your pet’s current age. |
 | **Book** | Open Home. Check the bars, change habitat, or switch to Journal and Family. |
@@ -48,10 +49,20 @@ Each chapter reward includes **10 coins** and the item in the last column. These
 
 **After chapter nine**, Today offers a star chest at each ten-win milestone. Try completing the four expedition detours, earning a medal in each season, or raising a new specialty. [The field guide](adventures.md) lists recipes, trip times, adult bonuses and the other three games.
 
+## Collect festival outfits
+
+<img src="images/songkran-home.png" width="360" alt="The little house during Songkran. A star badge sits above a bunny wearing jasmine flowers and a floral shirt.">
+
+Click the **✦ Songkran** badge at the top left of this house to open the clue in **Explore → Today**. Each occasion has its own badge. If the clue mentions a place, change habitat in **Home** first. Try **Feed**, **Play** or **Clean** after hatching, even if the bars are full.
+
+Open **Explore → Festivals** to wear a find. Your choice stays on across generations until you choose **Follow the calendar** or pick a different outfit. **Preview** lets you watch the animations any day. Only a live clue unlocks an outfit.
+
+[Check the calendar](festivals.md#the-calendar) · [Watch the animations](festival-gallery.md) · [Reveal one Songkran solution](festivals.md#one-optional-hint)
+
 ## Come back when you like
 
 - **A short visit.** Check the three bars in Home. Feed refills Fullness, Play refills Happiness, and Clean refills Cleanliness. Once each is full, you can leave it alone. At zero, your pet still waits for you.
-- **A longer visit.** Check Today for the chapter and daily challenge. Orange dots can mean an unfinished game, a chapter reward, a ripe crop, a completed trip, a ready companion or a clinic visit.
+- **A longer visit.** Check Today for the chapter and daily challenge. Orange dots can mean an unsolved festival clue, an unfinished game, a chapter reward, a ripe crop, a completed trip, a ready companion or a clinic visit.
 - **Overnight.** Your pet sleeps from 10 PM to 7 AM local time. Age and timed jobs continue while Mosslet is closed. Crops stay ripe until picked.
 
 ## Raise a family

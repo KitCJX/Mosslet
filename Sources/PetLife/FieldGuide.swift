@@ -30,6 +30,7 @@ public struct FieldGuide: Encodable {
     public let plot, trip, nest: TimedJob?
     public let companion, guest, illness, game: String?
     public let chapter: Int
+    public let festivals: FestivalDay
     public let activities: [Activity]
     public let progress: [Int]
     public let tension: Int
@@ -59,6 +60,7 @@ struct Board {
     let weather: String
     let visitor: String
     let season: String
+    let festivals: FestivalDay
     var pages = [Activity]()
     typealias Change = (inout Estate, inout Pet) -> String
     var moves = [String: Change]()
@@ -76,6 +78,7 @@ struct Board {
         weather = World.sky(at: now)
         season = Self.seasons[(calendarDay / 7) % 4]
         visitor = Self.neighbors[calendarDay % 4]
+        festivals = world.festivals(at: now)
         today()
         games()
         orchard()
@@ -84,6 +87,7 @@ struct Board {
         journey()
         neighbors()
         clinic()
+        celebrations()
         collection(world)
     }
     mutating func page(_ id: String, _ title: String, _ description: String) {
@@ -149,7 +153,8 @@ struct Board {
             totals: land.total, decor: land.decor,
             owned: land.owned, companions: land.companions, discoveries: land.seen, medals: land.medals, log: land.log,
             plot: land.plot, trip: land.trip, nest: land.nest, companion: land.companion, guest: land.visit(at: now),
-            illness: sick, game: r?.kind, chapter: land.chapter, activities: pages, progress: r?.moves ?? [],
+            illness: sick, game: r?.kind, chapter: land.chapter, festivals: festivals, activities: pages,
+            progress: r?.moves ?? [],
             tension: r?.tension ?? 0,
             pattern: r?.kind == "jam" || r?.kind == "fish" || (r?.kind == "train" && r?.revealed == false)
                 ? r?.pattern ?? [] : [], cells: cells, clues: clues, lastSection: land.section)
