@@ -2,6 +2,8 @@
 
 [English](playing.md) · [กลับหน้าหลัก](../README.th.md) · [คำสั่ง Terminal และ API](interfaces.md)
 
+[ดาวน์โหลดเกมสำหรับ Mac](https://github.com/KitCJX/Mosslet/releases/latest/download/Mosslet.dmg) แล้วเปิดไฟล์ Mosslet.dmg ลาก Mosslet ไปยัง Applications และเปิดจากที่นั่น ดูวิธีเปิดครั้งแรกใน [README ภาษาไทย](../README.th.md)
+
 เกมเริ่มต้นเป็นภาษาอังกฤษ หากต้องการให้ปุ่มตรงกับคู่มือนี้ ให้เปิดเมนูรูปใบไม้แล้วเลือก **Language → ไทย** หากต้องการเปลี่ยนกลับ ให้เลือก **ภาษา → English**
 
 กด **?** บนบ้านเล็ก หรือเลือก **How to Play** (วิธีเล่น) ในเมนูใบไม้เพื่อดูคำแนะนำตามวัย หากมองไม่เห็นบ้าน เลือก **Show Corner Home** (แสดงบ้านเล็ก)

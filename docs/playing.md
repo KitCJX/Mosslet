@@ -17,7 +17,7 @@
 | **Book** | Open Home. Check the bars, change habitat, or switch to Journal and Family. |
 | **−** | Hide the house. Bring it back with **Show Corner Home** in the Mac menu bar’s leaf menu. |
 
-If you haven’t built the app yet, follow the [setup instructions](../README.md#build-and-open-mosslet). Mosslet opens in English. The leaf menu’s **Language** setting also offers Thai.
+[Download and install Mosslet](../README.md#install-on-mac) on a Mac running macOS 14 or later. You can play without Xcode. Mosslet opens in English. The leaf menu’s **Language** setting also offers Thai.
 
 ## Your first catch
 

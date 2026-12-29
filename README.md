@@ -2,24 +2,23 @@
 
 **Raise a pixel pet in the corner of your Mac.** Plant a pear while the egg warms up, catch a fish on your first break, and come back in three days to see what your pet grew into.
 
-[Get started](#build-and-open-mosslet) · [How to play](docs/playing.md) · [Festivals](#festival-surprises) · [Field guide](docs/adventures.md) · [CLI and HTTP API](docs/interfaces.md) · [ภาษาไทย](README.th.md)
+**[Download Mosslet for Mac ↓](https://github.com/KitCJX/Mosslet/releases/latest/download/Mosslet.dmg)** · macOS 14 or later · Apple silicon and Intel · No Xcode required
+
+[Install](#install-on-mac) · [How to play](docs/playing.md) · [Festivals](#festival-surprises) · [Field guide](docs/adventures.md) · [CLI and HTTP API](docs/interfaces.md) · [ภาษาไทย](README.th.md)
 
 ![A juvenile grows into a Berry Bunny, walks, eats a leaf, plays ball, takes a bubble bath and falls asleep beside a visitor](docs/images/mosslet.gif)
 
 *The preview speeds up a day. In the game, time passes even with the lid closed. Your pet is safe while you’re away.*
 
-## Build and open Mosslet
+## Install on Mac
 
-You need **macOS 14 or later** and **Xcode with Swift 5.9 or newer**. Open Terminal and run the following commands.
+1. [Download Mosslet.dmg](https://github.com/KitCJX/Mosslet/releases/latest/download/Mosslet.dmg) and double-click it in Downloads. If you’re on the [release page](https://github.com/KitCJX/Mosslet/releases/latest), choose **Mosslet.dmg** under **Assets**.
+2. Drag **Mosslet** onto the **Applications** folder in the disk image. Eject the Mosslet disk in Finder.
+3. Open **Applications → Mosslet**. Look for the leaf in the menu bar. Mosslet runs without a Dock icon.
 
-```sh
-git clone https://github.com/KitCJX/Mosslet.git
-cd Mosslet
-./Tools/build-app.sh
-open build/Mosslet.app
-```
+**First launch.** Mosslet 2.2 is ad hoc signed and hasn’t been notarized by Apple. If macOS says it can’t verify the developer, close the alert. Only if you trust this download, go to **System Settings → Privacy & Security**, find the message about Mosslet and click **Open Anyway**. Confirm when prompted. Stop if macOS reports damage or malware. See [Apple’s guide to opening apps safely](https://support.apple.com/en-us/102445).
 
-Look for a small house by the corner of your screen. If you only see a leaf in the menu bar, click it and choose **Show Corner Home**. Drag the **Mosslet** title to move the house. Use **−** to tuck it away.
+If the small house is hidden, click the leaf and choose **Show Corner Home**. Drag the **Mosslet** title to move the house. Use **−** to tuck it away.
 
 Mosslet starts in English. Switch to Thai under **Leaf menu → Language → ไทย**. The app remembers your choice. The [terminal and local API](docs/interfaces.md#display-language) default to English independently.
 
@@ -63,13 +62,13 @@ There are [six animals and nine specialties](docs/adventures.md#shape-the-next-g
 
 ## Play from Terminal
 
-The app, CLI and optional HTTP server share one local save. After building, try these from the repository folder. The first three commands show your pet, today’s goals and the festival wardrobe. The last one plays with your pet.
+The app, bundled CLI and optional HTTP server share one local save. After installing in Applications, try these commands. The first three commands show your pet, today’s goals and the festival wardrobe. The last one plays with your pet.
 
 ```sh
-./build/Mosslet.app/Contents/Helpers/mosslet status
-./build/Mosslet.app/Contents/Helpers/mosslet world today
-./build/Mosslet.app/Contents/Helpers/mosslet world festivals
-./build/Mosslet.app/Contents/Helpers/mosslet play
+/Applications/Mosslet.app/Contents/Helpers/mosslet status
+/Applications/Mosslet.app/Contents/Helpers/mosslet world today
+/Applications/Mosslet.app/Contents/Helpers/mosslet world festivals
+/Applications/Mosslet.app/Contents/Helpers/mosslet play
 ```
 
 Keep a house visible to see the reaction, or play entirely from the shell. The [CLI and API guide](docs/interfaces.md) covers installing the short `mosslet` command, JSON, and continuing a round over a Unix socket. Only the HTTP server and interface tests require Python 3.9+.
@@ -78,6 +77,17 @@ Keep a house visible to see the reaction, or play entirely from the shell. The [
 
 Both windows share one animation clock. **Reduce Motion** in macOS Accessibility settings keeps the art still. With both windows hidden, a ten-minute test of version 2.1 recorded zero scene draws and zero game timer callbacks. The small house averaged **0.79% of one CPU core** on an M4 MacBook Air. See the [measurements and test conditions](Benchmarks/README.md).
 
-Your pet lives in `~/Library/Application Support/Mosslet/garden.json`. To keep the game outside the checkout, quit it and copy `build/Mosslet.app` to Applications. **Upgrading from v1?** Quit older clients first. The first successful action backs up your old save before upgrading it. See [backups and upgrades](docs/playing.md#backups-and-upgrades).
+**Updating?** Choose **Quit Mosslet** from the leaf menu and stop the optional HTTP server. Replace the old app in Applications and reopen it. Your pet lives separately in `~/Library/Application Support/Mosslet/garden.json`. See [backups and upgrades](docs/playing.md#backups-and-upgrades).
+
+## Build from source
+
+If you want to change the game, use Xcode with Swift 5.9 or newer and the macOS SDK.
+
+```sh
+git clone https://github.com/KitCJX/Mosslet.git
+cd Mosslet
+./Tools/build-app.sh
+open build/Mosslet.app
+```
 
 [Playing guide](docs/playing.md) · [Recipes, trips and evolution](docs/adventures.md) · [Development and tests](docs/development.md) · [Performance](Benchmarks/README.md) · [คู่มือภาษาไทย](docs/playing.th.md)

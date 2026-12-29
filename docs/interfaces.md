@@ -6,17 +6,18 @@ The desktop window, shell commands and HTTP requests all act on the same local p
 
 ## Install the shell command
 
-After building the app, the executable is available at `./build/Mosslet.app/Contents/Helpers/mosslet`. For a first installation, the following commands keep the app and CLI outside your checkout and add the command to the current shell.
+[Install Mosslet](../README.md#install-on-mac) in Applications and open it once. The download includes the CLI. You can run `/Applications/Mosslet.app/Contents/Helpers/mosslet status` directly without Xcode or Python. Only the optional HTTP server needs Python 3.9+.
+
+For a shorter command, create a symlink once. If `ln` reports that the file exists, check the current link with `ls -l "$HOME/.local/bin/mosslet"`.
 
 ```sh
-mkdir -p "$HOME/Applications" "$HOME/.local/bin"
-ditto build/Mosslet.app "$HOME/Applications/Mosslet.app"
-ln -s "$HOME/Applications/Mosslet.app/Contents/Helpers/mosslet" "$HOME/.local/bin/mosslet"
+mkdir -p "$HOME/.local/bin"
+ln -s /Applications/Mosslet.app/Contents/Helpers/mosslet "$HOME/.local/bin/mosslet"
 export PATH="$HOME/.local/bin:$PATH"
 mosslet status
 ```
 
-If your shell does not already include `~/.local/bin`, put the `export PATH` line in `~/.zshrc` for future Terminal windows. If you moved the app to `/Applications`, use that location as the symlink target. A checkout can also run the CLI directly with `swift run mossletctl status`.
+If your shell does not already include `~/.local/bin`, put the `export PATH` line in `~/.zshrc` for future Terminal windows. If you installed in your personal Applications folder, use `"$HOME/Applications/Mosslet.app/Contents/Helpers/mosslet"` as the link target. After a source build, use `./build/Mosslet.app/Contents/Helpers/mosslet` from the checkout.
 
 ## Display language
 

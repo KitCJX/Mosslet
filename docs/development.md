@@ -2,6 +2,8 @@
 
 [Mosslet](../README.md) · [How to play](playing.md) · [CLI and HTTP contracts](interfaces.md)
 
+For a ready-to-play app, follow [Install on Mac](../README.md#install-on-mac). The steps below are for working on the source.
+
 ## Build and test
 
 The package targets macOS 14 or later and declares Swift tools 5.9. Use Xcode with the macOS SDK. Python 3.9+ runs the optional HTTP transport and the interface tests. The game’s images are already in the checkout.
@@ -15,6 +17,19 @@ python3 Tools/test-interfaces.py build/Mosslet.app/Contents/Helpers/mosslet
 The build script compiles both executables, bundles the art and HTTP adapter, and signs the local app bundle ad hoc. Open `build/Mosslet.app` to play. You can also open `Package.swift` in Xcode. To work on terminal behavior alone, try `swift run mossletctl help`.
 
 The Swift tests inject dates to cover all six base animals, growth boundaries, time away, independent trait inheritance and save/reload across generations. They also cover an outdated window acting on a previous pet. The interface test creates a disposable save, runs the packaged CLI and socket server, and checks cross-interface consistency through breeding and 32 concurrent play actions.
+
+## Package a universal disk image
+
+From a clean checkout, run the tests above, then build the download with an Xcode toolchain that supports both architectures.
+
+```sh
+./Tools/build-app.sh --dmg
+(cd build && shasum -a 256 -c Mosslet.dmg.sha256)
+```
+
+The script stages the app in an empty directory, checks both executables for arm64 and x86_64, strips local debug symbols and signs the helper and app ad hoc. It verifies the disk image and writes `build/Mosslet.dmg` and `build/Mosslet.dmg.sha256`. The image contains the app and a link to Applications. No saves or documentation GIFs are bundled.
+
+Before publishing, copy the app out of the mounted image and eject it. Test the copied app with an [isolated save](#try-an-isolated-save), then run the interface suite against its `Contents/Helpers/mosslet`. Use the same asset names on the latest GitHub release so the README download keeps working. Include the signing status and the SHA-256 digest in the release notes. The current build script does not perform Developer ID signing or [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
 
 ## Language and documentation
 

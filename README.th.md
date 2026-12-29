@@ -1,12 +1,26 @@
 # Mosslet
 
+**[ดาวน์โหลด Mosslet สำหรับ Mac ↓](https://github.com/KitCJX/Mosslet/releases/latest/download/Mosslet.dmg)** · macOS 14 ขึ้นไป · ใช้ได้ทั้ง Apple silicon และ Intel · ไม่ต้องติดตั้ง Xcode
+
 [English](README.md) · [คู่มือการเลี้ยง](docs/playing.th.md) · [ภาพเคลื่อนไหวทั้ง 16 เทศกาล](docs/festival-gallery.md) · [CLI และ HTTP API](docs/interfaces.md)
 
 สัตว์เลี้ยงพิกเซลในบ้านหลังเล็กที่มุมจอ Mac ไข่ใบแรกฟักในหนึ่งนาที อีกสามวันถิ่นที่อยู่กับอาหารที่คุณเลือกจะบอกว่าน้องโตเป็นร่างไหน เมื่อถึงรุ่นลูก สีขนกับดวงตาอาจทำให้คุณจำพ่อแม่ได้ แม้ลูกจะโตเป็นสัตว์คนละร่างก็ตาม
 
 ![บ้านมุมจอของ Mosslet มีกระต่ายเบอร์รีในทุ่งหญ้า พร้อมปุ่มอาหาร เล่น และเช็ดบ้าน](docs/images/corner-home.png)
 
+## ติดตั้งบน Mac
+
+1. [ดาวน์โหลด Mosslet.dmg](https://github.com/KitCJX/Mosslet/releases/latest/download/Mosslet.dmg) แล้วดับเบิลคลิกไฟล์ใน Downloads ถ้าเปิดจาก[หน้ารุ่นล่าสุด](https://github.com/KitCJX/Mosslet/releases/latest) ให้เลือก **Mosslet.dmg** ในหัวข้อ **Assets**
+2. ลาก **Mosslet** ไปวางบนโฟลเดอร์ **Applications** ในหน้าต่างที่เปิดขึ้น แล้วกดนำดิสก์ Mosslet ออกใน Finder
+3. เปิด **Applications → Mosslet** มองหาไอคอนใบไม้ที่แถบเมนู เกมนี้ไม่มีไอคอนใน Dock หากไม่เห็นบ้าน ให้กดใบไม้แล้วเลือก **Show Corner Home**
+
+**เปิดครั้งแรก** Mosslet 2.2 ลงนามแบบ ad hoc และยังไม่ผ่านการรับรองจาก Apple หาก macOS แจ้งว่ายืนยันนักพัฒนาไม่ได้ ให้ปิดกล่องข้อความก่อน หากมั่นใจว่าไฟล์นี้มาจากแหล่งที่เชื่อถือได้ ให้เปิด **System Settings → Privacy & Security** หาข้อความเกี่ยวกับ Mosslet แล้วกด **Open Anyway** และยืนยัน หากระบบแจ้งว่าไฟล์เสียหายหรือมีมัลแวร์ ให้หยุดเปิดไฟล์ ดู[คำแนะนำจาก Apple](https://support.apple.com/th-th/102445)
+
 Mosslet เริ่มต้นเป็นภาษาอังกฤษ ถ้าต้องการใช้ภาษาไทย เปิดเมนูรูปใบไม้แล้วเลือก **Language → ไทย** เกมจะจำภาษาที่เลือกไว้ หน้าต่างเกม คำสั่ง Terminal และ HTTP API ใช้เซฟเดียวกัน จะกดเล่นในบ้านตอนเช้าแล้วย้ายไปริมน้ำจาก Terminal ตอนบ่ายก็ได้ เกมคำนวณอายุจากเวลาที่ผ่านไป ปิดฝา Mac ไปเที่ยวแล้วกลับมาเลี้ยงต่อได้
+
+กด **?** บนบ้านเล็กหรือเลือก **How to Play** (วิธีเล่น) ในเมนูใบไม้เพื่อดูคำแนะนำตามวัย ลากตรงชื่อ **Mosslet** เพื่อย้ายบ้าน กด **Feed** (อาหาร) หลังไข่ฟักเพื่อเลือกเบอร์รีหรือใบอ่อน รูปหนังสือเปิดบ้านใหญ่สำหรับย้ายถิ่น ดูสมุดสายพันธุ์ และเลือกคู่ ส่วนปุ่ม **−** เก็บบ้านไว้ที่ไอคอนใบไม้ในเมนูบาร์
+
+**อัปเดตเกม** เลือก **Quit Mosslet** (ออกจาก Mosslet) ที่เมนูใบไม้ ถ้าเปิดเซิร์ฟเวอร์ HTTP ไว้ให้หยุดก่อน จากนั้นลากแอปใหม่ไปแทนตัวเดิมใน Applications แล้วเปิดอีกครั้ง เซฟของน้องอยู่แยกที่ `~/Library/Application Support/Mosslet/garden.json`
 
 ## ผจญภัยครั้งแรก
 
@@ -32,32 +46,19 @@ Mosslet เริ่มต้นเป็นภาษาอังกฤษ ถ�
 
 [ดูภาพเคลื่อนไหวแยกครบทั้ง 16 เทศกาล](docs/festival-gallery.md) · [ปฏิทินเทศกาลและวิธีสะสมชุด (ภาษาอังกฤษ)](docs/festivals.md)
 
-## เปิดบ้านหลังแรก
-
-ใช้ **macOS 14 ขึ้นไป** และ Xcode ที่มี **Swift 5.9 ขึ้นไป** จาก Terminal รัน
-
-```sh
-git clone https://github.com/KitCJX/Mosslet.git
-cd Mosslet
-./Tools/build-app.sh
-open build/Mosslet.app
-```
-
-กด **?** บนบ้านเล็กหรือเลือก **How to Play** (วิธีเล่น) ในเมนูใบไม้เพื่อดูคำแนะนำตามวัย ลากตรงชื่อ **Mosslet** เพื่อย้ายบ้าน กด **Feed** (อาหาร) หลังไข่ฟักเพื่อเลือกเบอร์รีหรือใบอ่อน รูปหนังสือเปิดบ้านใหญ่สำหรับย้ายถิ่น ดูสมุดสายพันธุ์ และเลือกคู่ ส่วนปุ่ม **−** เก็บบ้านไว้ที่ไอคอนใบไม้ในเมนูบาร์
-
-หากอยากเก็บแอปไว้ใช้ ให้ลาก `build/Mosslet.app` ไปไว้ใน Applications แล้วเปิดจากที่นั่น เซฟของน้องอยู่แยกจากตัวแอปที่ `~/Library/Application Support/Mosslet/garden.json`
-
 ## เลี้ยงผ่าน Terminal
 
-จากโฟลเดอร์โปรเจกต์ เรียก CLI ที่มากับแอปได้ทันที แม้ปิดหน้าต่างเกมอยู่
+เมื่อติดตั้งเกมใน Applications แล้ว เรียก CLI ที่มากับแอปได้ทันที แม้ปิดหน้าต่างเกมอยู่
 
 ```sh
-./build/Mosslet.app/Contents/Helpers/mosslet status
-./build/Mosslet.app/Contents/Helpers/mosslet move water
-./build/Mosslet.app/Contents/Helpers/mosslet journal
+/Applications/Mosslet.app/Contents/Helpers/mosslet status
+/Applications/Mosslet.app/Contents/Helpers/mosslet move water
+/Applications/Mosslet.app/Contents/Helpers/mosslet journal
 ```
 
 ใช้ `MOSSLET_LANGUAGE=th mosslet status` เมื่อต้องการอ่านข้อความภาษาไทยใน Terminal และเติม `--json` เมื่อต้องการนำผลไปเขียนสคริปต์ หากต้องการเรียกผ่าน HTTP ให้ใช้ `mosslet serve` เพื่อเปิด Unix socket ของผู้ใช้ ต้องมี Python 3.9 ขึ้นไปเฉพาะส่วนนี้ [ติดตั้งคำสั่งสั้น ๆ และลองเรียก API ด้วย curl](docs/interfaces.md)
+
+หากต้องการแก้โค้ดและสร้างแอปเอง ดู[วิธีสร้างแอปจากซอร์สโค้ด](README.md#build-from-source)
 
 ## อ่านต่อ
 
