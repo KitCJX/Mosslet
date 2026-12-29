@@ -1,8 +1,8 @@
 # CLI and HTTP API
 
-[หน้าหลักภาษาไทย](../README.md) · [English overview](../README.en.md) · [Development guide](development.md)
+[Mosslet](../README.md) · [How to play](playing.md) · [Development](development.md) · [ภาษาไทย](../README.th.md)
 
-The desktop window, shell commands and HTTP requests all act on the same local pet. Use the CLI for individual actions and scripts. Start the HTTP server when another program needs a request/response interface.
+The desktop window, shell commands and HTTP requests all act on the same local pet. Use the CLI for individual actions and scripts. Start with `mosslet world today` to see your chapter, then `mosslet do parcel` to collect today’s parcel. Start the HTTP server when another program needs a request/response interface.
 
 ## Install the shell command
 
@@ -18,10 +18,16 @@ mosslet status
 
 If your shell does not already include `~/.local/bin`, put the `export PATH` line in `~/.zshrc` for future Terminal windows. If you moved the app to `/Applications`, use that location as the symlink target. A checkout can also run the CLI directly with `swift run mossletctl status`.
 
+## Display language
+
+The CLI and API default to English independently of the desktop language. Use `MOSSLET_LANGUAGE=th mosslet status` for a Thai report or `MOSSLET_LANGUAGE=th mosslet serve` for Thai game names and messages in HTTP responses. Commands, JSON keys, enum values such as `adult` and `water`, and error codes stay the same. HTTP protocol errors are in English.
+
 ## Commands
 
 | Command | Effect |
 |---|---|
+| `mosslet world [section]` | Inspect [Explore activities](#explore-from-scripts), inventory and choices. |
+| `mosslet do <action>` | Take one Explore turn. |
 | `mosslet status` | Show the current generation, stage, habitat and needs. The first read of a new save creates an egg. |
 | `mosslet feed berry` or `mosslet feed leaf` | Feed the current pet after it hatches. |
 | `mosslet play` | Restore happiness and record a play session. |
@@ -34,7 +40,7 @@ If your shell does not already include `~/.local/bin`, put the `export PATH` lin
 | `mosslet help` | Print the command reference. |
 | `mosslet serve` / `mosslet socket` | Start the local HTTP server / print its socket path. |
 
-Add `--json` to a game command for structured output. Successful actions return the updated status on stdout. Failures return an error on stderr. Exit codes are 0 for success, 2 for a usage error, 3 for a rejected game action, 4 for a busy save and 1 for other errors.
+Add `--json` to a game command for structured output. Successful actions return updated state on stdout. Failures return an error on stderr. Exit codes are 0 for success, 2 for a usage error, 3 for a rejected game action, 4 for a busy save and 1 for other errors.
 
 ## Make an HTTP request
 
@@ -51,6 +57,8 @@ The socket carries the HTTP connection. The server listens only on that socket. 
 
 | Method and path | Request | Successful response |
 |---|---|---|
+| `GET /v1/world` | — | All ten Explore sections, options, events and progress |
+| `POST /v1/do` | `{"action":"plant"}` | Updated world snapshot |
 | `GET /v1/status` | — | Current status |
 | `GET /v1/journal` | — | `species` with discovery hints and `records` in generation order |
 | `GET /v1/family` | — | `current` pet record and `generations` containing `parent`, `mate`, `childID` and `pairedAt` |
@@ -65,7 +73,7 @@ Use `Content-Type: application/json` with a nonempty POST body. Send only the fi
 
 ### Example status
 
-This example represents a one-hour-old pet after it has eaten a leaf and played once. Dates use ISO 8601. Needs are percentages from 0 to 100. `habitatSeconds` and `meals` record the growth period up to adulthood.
+This abbreviated example omits the new `pet.story` field and represents a one-hour-old pet after it has eaten a leaf and played once. Dates use ISO 8601. Needs are percentages from 0 to 100. `habitatSeconds` and `meals` record the growth period up to adulthood.
 
 ```json
 {
@@ -89,14 +97,14 @@ This example represents a one-hour-old pet after it has eaten a leaf and played 
 }
 ```
 
-Stages are `egg`, `baby`, `young` and `adult`. The optional `pet.form` appears once the adult form is known. Adults omit `nextStageAt`. In the journal, entries for undiscovered forms omit `name`. Form names and some messages are Thai. Use the structured keys and error codes in integrations.
+Stages are `egg`, `baby`, `young` and `adult`. The optional `pet.form` appears once the adult form is known. Adults omit `nextStageAt`. In the journal, entries for undiscovered forms omit `name`. Form names and game messages follow the selected language. Use the structured keys and error codes in integrations.
 
 ### Errors
 
 Feeding an egg, for example, returns HTTP 409 with this body.
 
 ```json
-{"error":{"code":"stillAnEgg","message":"ไข่ยังไม่ฟัก ให้อาหารได้เมื่อเข้าสู่วัยเด็ก"}}
+{"error":{"code":"stillAnEgg","message":"Wait for the egg to hatch before feeding your pet."}}
 ```
 
 | HTTP status | Meaning |
@@ -108,3 +116,51 @@ Feeding an egg, for example, returns HTTP 409 with this body.
 | 500 / 503 | Save or backend failure / save busy or backend unavailable |
 
 If curl cannot connect, check that `mosslet serve` is running and that `mosslet socket` prints the same path in both shells. If a partner ID is stale, read `/v1/mates` again before pairing. Each successful POST applies one action, so a repeated play or meal counts again.
+
+## Explore from scripts
+
+Every activity uses one of two endpoints. `GET /v1/world` and `mosslet world --json` give a snapshot. `POST /v1/do` accepts exactly one string field named `action`. `mosslet do <action> --json` returns the same full snapshot after the turn. In text mode, `do` focuses on the relevant section. You can request a single section with `mosslet world games` or `mosslet world games --json`. The existing care and family routes continue to work.
+
+After hatching, start a fresh fishing round across both interfaces with `mosslet serve` running in another terminal.
+
+```sh
+mosslet world games
+mosslet do fish
+mosslet do reel
+curl --unix-socket "$(mosslet socket)" --json '{"action":"slack"}' http://localhost/v1/do
+mosslet do reel
+mosslet do slack
+mosslet do reel
+mosslet world today
+```
+
+After the third pull, check for `reward` in Today. On a new game, use `mosslet do reward` to collect ten coins and a seed.
+
+The full response contains `activities[]`. Each activity has a stable `id`, display `title` and `description`, plus a current list of `options[]`. Each option has `id`, `title`, `detail`, and `cost`. An optional `locked` string explains why the action cannot be taken. A missing or locked move yields HTTP 409 with code `unavailable`. Refresh the snapshot after each turn. Two clients may compete for the same harvest. The backend checks eligibility and charges inside the save lock.
+
+```sh
+mosslet world --json | python3 -c '
+import json, sys
+for page in json.load(sys.stdin)["activities"]:
+    for choice in page["options"]:
+        if "locked" not in choice:
+            print(page["id"], choice["id"], choice["title"])
+'
+```
+
+| Section | Example action IDs |
+|---|---|
+| `today` | `parcel`, `reward`, `challenge`, `dawn`, `favor`, `comfort`, `festival` |
+| `games` | `fish` → `reel` or `slack`, `dig` → `dig1`…`dig9`, `train` → `hide` → `note1`…`note3`, `jam` → `stir`, `stoke` or `cool`. `quit-round` ends a round. |
+| `garden` | `forage`, `plant`, `plant-moon`, `water`, `harvest` |
+| `kitchen` | `cook-pie`, `cook-soup`, `cook-tonic`, `eat-fruit`, `eat-moonfruit`, `eat-jam`, `eat-pie`, `eat-soup` |
+| `market` | `buy-lamp`, `buy-wood`, `sell-fish` and other options based on stock |
+| `workshop` | `craft-boat`, `craft-lens`, `craft-fuel`, `craft-bench`, `craft-mill`, `place-lamp`, `store` |
+| `trips` | `go-grove`, `go-reef`, `go-peak`, `go-moon`, `detour`, `return` |
+| `friends` | `greet`, `gift`, `invite-pip`, `nest`, `hatch`, `call-puff`, `rest-pal` |
+| `clinic` | `scan` → `heal1`…`heal9` |
+| `atlas` | Read the forecast, collection, adult bonuses and recent events |
+
+For a client that draws its own UI, use `inventory`, `coins`, `owned`, `friends`, `skills`, `mark`, `affinity`, `path`, `totals` and `chapter` (number completed). `plot`, `trip` and `nest` have ISO 8601 `ready` dates while active. `game` identifies a round. `progress` contains the moves so far. Fishing uses `tension` and the indexed pull strengths in `pattern`. Echo hides `pattern` after `hide`. Jam reports the target in `pattern[0]` and current heat in `tension`. A treasure dig adds one Manhattan distance to `clues` per move. After a scan, `cells` contains nine entries in row order with one affected cell marked `1`. Empty optional fields may be absent. The latest twelve `log` entries retain the language of the action that created them.
+
+`hatch` refers to a companion. Only `breed <mate-id>` changes the family generation. See [the player guide](playing.md) for chapter goals and [the field guide](adventures.md) for rewards, cooldowns and progression.

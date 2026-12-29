@@ -4,34 +4,63 @@ public enum Habitat: String, Codable, CaseIterable {
     case meadow, water, sky
     public var title: String {
         switch self {
-        case .meadow: "ทุ่งหญ้า"
-        case .water: "ริมน้ำ"
-        case .sky: "ฟากฟ้า"
+        case .meadow: gameText("Meadow", "ทุ่งหญ้า")
+        case .water: gameText("Water", "ริมน้ำ")
+        case .sky: gameText("Sky", "ฟากฟ้า")
         }
     }
 
 }
 public enum Food: String, Codable, CaseIterable {
     case berry, leaf
-    public var title: String { self == .berry ? "เบอร์รี" : "ใบอ่อน" }
+    public var title: String { self == .berry ? gameText("Berry", "เบอร์รี") : gameText("Leaf", "ใบอ่อน") }
 }
 public enum Stage: Int, CaseIterable {
     case egg, baby, young, adult
-    public var title: String { ["ไข่", "วัยเด็ก", "วัยรุ่น", "โตเต็มวัย"][rawValue] }
+    public var title: String {
+        switch self {
+        case .egg: gameText("Egg", "ไข่")
+        case .baby: gameText("Baby", "วัยเด็ก")
+        case .young: gameText("Juvenile", "วัยรุ่น")
+        case .adult: gameText("Adult", "โตเต็มวัย")
+        }
+    }
 }
 public enum Form: Int, Codable, CaseIterable {
     case berryBun, leafCub, otter, axolotl, finch, moth
     public var habitat: Habitat { Habitat.allCases[rawValue / 2] }
     public var food: Food { Food.allCases[rawValue % 2] }
-    public var title: String { ["กระต่ายเบอร์รี", "หมีใบชา", "นากปะการัง", "แอกโซใบบัว", "นกอรุณ", "ผีเสื้อเมฆ"][rawValue] }
+    public var title: String {
+        switch self {
+        case .berryBun: gameText("Berry Bunny", "กระต่ายเบอร์รี")
+        case .leafCub: gameText("Tea Bear", "หมีใบชา")
+        case .otter: gameText("Coral Otter", "นากปะการัง")
+        case .axolotl: gameText("Lotus Axolotl", "แอกโซใบบัว")
+        case .finch: gameText("Dawn Finch", "นกอรุณ")
+        case .moth: gameText("Cloud Moth", "ผีเสื้อเมฆ")
+        }
+    }
 }
 public enum Fur: Int, Codable, CaseIterable {
     case moss, apricot, lilac, lagoon
-    public var title: String { ["เขียวมอส", "ส้มพีช", "ม่วงไลแลค", "ฟ้าลากูน"][rawValue] }
+    public var title: String {
+        switch self {
+        case .moss: gameText("Moss green", "เขียวมอส")
+        case .apricot: gameText("Apricot", "ส้มพีช")
+        case .lilac: gameText("Lilac", "ม่วงไลแลค")
+        case .lagoon: gameText("Lagoon blue", "ฟ้าลากูน")
+        }
+    }
 }
 public enum Eyes: Int, Codable, CaseIterable {
     case round, sparkle, mellow
-    public var title: String { ["ตากลม", "ตาดาว", "ตาหยี"][rawValue] }
+    public var title: String {
+        switch self {
+        case .round: gameText("Round eyes", "ตากลม")
+        case .sparkle: gameText("Starry eyes", "ตาดาว")
+        case .mellow: gameText("Smiling eyes", "ตาหยี")
+        }
+    }
 }
 public struct Genes: Codable, Equatable {
     public var fur: Fur
@@ -57,6 +86,7 @@ public struct Pet: Codable, Identifiable, Equatable {
     public let id: UUID
     public let born: Date
     public let genes: Genes
+    var story: Story?
     public private(set) var habitat: Habitat
     public private(set) var settled: Date
     public private(set) var residence: [Habitat: TimeInterval] = [:]
@@ -106,11 +136,15 @@ public struct Pet: Codable, Identifiable, Equatable {
                 residence[$1, default: 0] > residence[$0, default: 0] ? $1 : $0
             }
             let food: Food = meals[.leaf, default: 0] > meals[.berry, default: 0] ? .leaf : .berry
+            life.adult = life.leading
             form = Form.allCases.first { $0.habitat == dominant && $0.food == food }
         }
     }
     mutating func feed(_ food: Food) {
         guard stage(at: settled) != .egg else { return }
+        if food == favorite { bond() }
+        life.snacks[food.rawValue, default: 0] += 1
+        if Calendar.current.component(.hour, from: settled) < 12 { life.mornings += 1 } else { life.evenings += 1 }
         fed = settled
         if form == nil { meals[food, default: 0] += 1 }
     }
@@ -143,13 +177,14 @@ public enum Care {
     case play, clean
 }
 public struct World: Codable, Equatable {
-    public let version: Int
-    public private(set) var pet: Pet
+    public internal(set) var version: Int
+    var land: Estate?
+    public internal(set) var pet: Pet
     public private(set) var partners: [Mate]
     public private(set) var family: [Family] = []
     public var generation: Int { family.count + 1 }
     public init(at now: Date = Date()) {
-        version = 1
+        version = 2
         let genes = Genes(.moss, .round)
         pet = Pet(at: now, genes: genes, habitat: .meadow)
         partners = Self.visitors(for: genes)
@@ -162,7 +197,7 @@ public struct World: Codable, Equatable {
         }
     }
     public mutating func act(_ care: Care, at now: Date) {
-        pet.advance(to: now)
+        pet.advance(to: gameTime(now))
         switch care {
         case .feed(let food): pet.feed(food)
         case .move(let place): pet.move(place)
@@ -173,11 +208,12 @@ public struct World: Codable, Equatable {
     @discardableResult
     public mutating func breed(with id: UUID, at now: Date) -> Bool {
         guard let mate = partners.first(where: { $0.id == id }), pet.stage(at: now) == .adult else { return false }
-        pet.advance(to: now)
+        pet.advance(to: gameTime(now))
         let genes = pet.genes.child(with: mate.genes, ownFur: .random(), ownEyes: .random())
         let child = Pet(at: pet.settled, genes: genes, habitat: pet.habitat)
         family.append(Family(parent: pet, mate: mate, childID: child.id, hatched: child.born))
         pet = child
+        startGeneration(with: mate, parent: family[family.count - 1].parent)
         partners = Self.visitors(for: genes)
         return true
     }

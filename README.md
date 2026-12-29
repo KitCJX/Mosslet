@@ -1,16 +1,16 @@
 # Mosslet
 
-[English](README.en.md) · [คู่มือการเลี้ยง](docs/playing.md) · [CLI และ HTTP API](docs/interfaces.md)
+**Raise a pixel pet in the corner of your Mac.** Plant a pear while the egg warms up, catch a fish on your first break, and come back in three days to see what your pet grew into.
 
-สัตว์เลี้ยงพิกเซลในบ้านหลังเล็กที่มุมจอ Mac ไข่ใบแรกฟักในหนึ่งนาที อีกสามวันถิ่นที่อยู่กับอาหารที่คุณเลือกจะบอกว่าน้องโตเป็นร่างไหน เมื่อถึงรุ่นลูก สีขนกับดวงตาอาจทำให้คุณจำพ่อแม่ได้ แม้ลูกจะโตเป็นสัตว์คนละร่างก็ตาม
+[Get started](#build-and-open-mosslet) · [How to play](docs/playing.md) · [Field guide](docs/adventures.md) · [CLI and HTTP API](docs/interfaces.md) · [ภาษาไทย](README.th.md)
 
-![บ้านมุมจอของ Mosslet มีกระต่ายเบอร์รีในทุ่งหญ้า พร้อมปุ่มอาหาร เล่น และเช็ดบ้าน](docs/images/corner-home.png)
+![A juvenile grows into a Berry Bunny, walks, eats a leaf, plays ball, takes a bubble bath and falls asleep beside a visitor](docs/images/mosslet.gif)
 
-Mosslet มีหน้าต่างเกมภาษาไทย คำสั่ง Terminal และ HTTP API ทั้งสามทางเลี้ยงน้องตัวเดียวกัน จะกดเล่นในบ้านตอนเช้าแล้วย้ายไปริมน้ำจาก Terminal ตอนบ่ายก็ได้ เกมคำนวณอายุจากเวลาที่ผ่านไป ปิดฝา Mac ไปเที่ยวแล้วกลับมาเลี้ยงต่อได้
+*The preview speeds up a day. In the game, time passes even with the lid closed. Your pet is safe while you’re away.*
 
-## เปิดบ้านหลังแรก
+## Build and open Mosslet
 
-ใช้ **macOS 14 ขึ้นไป** และ Xcode ที่มี **Swift 5.9 ขึ้นไป** จาก Terminal รัน
+You need **macOS 14 or later** and **Xcode with Swift 5.9 or newer**. Open Terminal and run the following commands.
 
 ```sh
 git clone https://github.com/KitCJX/Mosslet.git
@@ -19,27 +19,51 @@ cd Mosslet
 open build/Mosslet.app
 ```
 
-ลากตรงชื่อ **Mosslet** เพื่อย้ายบ้าน กด **อาหาร** หลังไข่ฟักเพื่อเลือกเบอร์รีหรือใบอ่อน รูปหนังสือเปิดบ้านใหญ่สำหรับย้ายถิ่น ดูสมุดสายพันธุ์ และเลือกคู่ ส่วนปุ่ม **−** เก็บบ้านไว้ที่ไอคอนใบไม้ในเมนูบาร์
+Look for a small house by the corner of your screen. If you only see a leaf in the menu bar, click it and choose **Show Corner Home**. Drag the **Mosslet** title to move the house. Use **−** to tuck it away.
 
-หากอยากเก็บแอปไว้ใช้ ให้ลาก `build/Mosslet.app` ไปไว้ใน Applications แล้วเปิดจากที่นั่น เซฟของน้องอยู่แยกจากตัวแอปที่ `~/Library/Application Support/Mosslet/garden.json`
+Mosslet starts in English. Switch to Thai under **Leaf menu → Language → ไทย**. The app remembers your choice. The [terminal and local API](docs/interfaces.md#display-language) default to English independently.
 
-## เลี้ยงผ่าน Terminal
+## Your first five minutes
 
-จากโฟลเดอร์โปรเจกต์ เรียก CLI ที่มากับแอปได้ทันที แม้ปิดหน้าต่างเกมอยู่
+<img src="docs/images/corner-home-en.png" width="360" alt="The corner house has a globe for Explore, a question mark for help, a book for Home, and Feed, Play and Clean buttons">
+
+1. **While the egg hatches**, click the globe to open **Explore → Today**. Open today’s parcel. In **Garden**, choose **Plant Sun pear**, then **Water the soil**. This cuts the remaining wait in half.
+2. **After one minute**, choose **Feed → Leaf** or **Feed → Berry**. Click the book to see **Home**. Feed, Play and Clean each refill one of the three bars.
+3. **Catch your first fish.** Open **Explore → Games → Cast a line**. Choose **Pull → Rest → Pull → Rest → Pull**. Rest releases tension, so this sequence safely lands a fish.
+4. **Claim your first reward.** Return to **Today → Collect chapter reward**. When an orange dot appears by Garden, pick the pears. Collect the next reward and use two pears in **Kitchen → Make Pear pie**.
+
+**Already filled the bars?** Follow the [nine-chapter walkthrough](docs/playing.md#all-nine-chapters) to build a boat, visit the moon and hatch a companion. The **?** button on the little house gives advice for your pet’s current age.
+
+![Fishing, digging for crystals, playing Echo and stirring moon jam](docs/images/rounds.gif)
+
+*All four games save after every turn. [Learn the rules and rewards](docs/adventures.md#how-to-win-a-round).*
+
+## What will your pet become?
+
+The egg hatches at **1 minute**, your pet becomes a juvenile at **24 hours**, and its adult form settles at **72 hours**. Try one experiment on your first generation.
+
+- **Raise a Tea Bear.** Spend most of the first three days in Meadow and serve more Leaf meals than Berry meals. Check the totals in **Journal**.
+- **Give it a fishing specialty.** Win two fishing rounds before adulthood and keep Tide ahead of the other skills. Check **Explore → Field notes** to see the forecast.
+- **Start a family when you’re ready.** An adult can stay with you indefinitely. In **Family**, preview two possible mates. **Start generation** brings home a new egg and records both parents in the family tree.
+
+There are [six animals and nine specialties](docs/adventures.md#shape-the-next-generation), giving 54 adult combinations. Color, eyes and markings can pass down independently.
+
+## Play from Terminal
+
+The app, CLI and optional HTTP server share one local save. After building, try these from the repository folder. The first two commands read your game. The third plays with your pet.
 
 ```sh
 ./build/Mosslet.app/Contents/Helpers/mosslet status
-./build/Mosslet.app/Contents/Helpers/mosslet move water
-./build/Mosslet.app/Contents/Helpers/mosslet journal
+./build/Mosslet.app/Contents/Helpers/mosslet world today
+./build/Mosslet.app/Contents/Helpers/mosslet play
 ```
 
-ใช้ `--json` เมื่อต้องการนำผลไปเขียนสคริปต์ หากต้องการเรียกผ่าน HTTP ให้ใช้ `mosslet serve` เพื่อเปิด Unix socket ของผู้ใช้ ต้องมี Python 3.9 ขึ้นไปเฉพาะส่วนนี้ [ติดตั้งคำสั่งสั้น ๆ และลองเรียก API ด้วย curl](docs/interfaces.md)
+Keep a house visible to see the reaction, or play entirely from the shell. The [CLI and API guide](docs/interfaces.md) covers installing the short `mosslet` command, JSON, and continuing a round over a Unix socket. Only the HTTP server and interface tests require Python 3.9+.
 
-## อ่านต่อ
+## Living on your desktop
 
-| ถ้าอยากรู้ว่า… | เอกสาร |
-|---|---|
-| เลี้ยงอย่างไรให้ได้ร่างใหม่ แล้วรุ่นลูกสืบทอดอะไร | [คู่มือการเลี้ยงและสายตระกูล](docs/playing.md) |
-| สั่งให้อาหารผ่านสคริปต์หรืออ่านผังตระกูลเป็น JSON อย่างไร | [CLI และ HTTP API v1](docs/interfaces.md) |
-| หน้าต่างกับ CLI ใช้เซฟเดียวกันได้อย่างไร และจะรันชุดทดสอบอย่างไร | [โครงสร้างและการพัฒนา](docs/development.md) |
-| บ้านมุมจอใช้ CPU และ RAM เท่าไรตอนเปิดกับตอนเก็บ | [ผลวัดรุ่น 1.0 และวิธีวัด](Benchmarks/README.md) |
+Both windows share one animation clock. **Reduce Motion** in macOS Accessibility settings keeps the art still. With both windows hidden, a ten-minute test recorded zero scene draws and zero game timer callbacks. The small house averaged **0.79% of one CPU core** on an M4 MacBook Air. See the [measurements and test conditions](Benchmarks/README.md).
+
+Your pet lives in `~/Library/Application Support/Mosslet/garden.json`. To keep the game outside the checkout, quit it and copy `build/Mosslet.app` to Applications. **Upgrading from v1?** Quit older clients first. The first successful action backs up your old save before upgrading it. See [backups and upgrades](docs/playing.md#backups-and-upgrades).
+
+[Playing guide](docs/playing.md) · [Recipes, trips and evolution](docs/adventures.md) · [Development and tests](docs/development.md) · [Performance](Benchmarks/README.md) · [คู่มือภาษาไทย](docs/playing.th.md)

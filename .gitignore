@@ -11,3 +11,4 @@ api.sock
 api.lock
 .env
 .env.*
+garden-v1.backup.json

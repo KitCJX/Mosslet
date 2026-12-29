@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import PetLife
 import SwiftUI
 
 final class CornerPanel: NSPanel {
@@ -24,7 +25,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         do { garden = try Garden() } catch {
             let alert = NSAlert()
-            alert.messageText = "เปิด Mosslet ไม่ได้"
+            alert.messageText = gameText("Mosslet couldn’t open", "เปิด Mosslet ไม่ได้")
             alert.informativeText = error.localizedDescription
             alert.runModal()
             NSApp.terminate(nil)
@@ -34,7 +35,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let panel = CornerPanel(
             contentRect: NSRect(x: 0, y: 0, width: 270, height: 185),
             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        panel.title = "Mosslet · บ้านเล็ก"
+        panel.title = homeTitle
         panel.level = .floating
         panel.isFloatingPanel = true
         panel.hidesOnDeactivate = false
@@ -47,7 +48,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panel.delegate = self
         panel.contentView = NSHostingView(
             rootView: HomeView(
-                garden: garden, book: { [weak self] in self?.showBook() }, hide: { [weak self] in self?.hideHome() }))
+                garden: garden, book: { [weak self] in self?.showBook($0) }, hide: { [weak self] in self?.hideHome() }))
         if let screen = NSScreen.main?.visibleFrame {
             panel.setFrameOrigin(NSPoint(x: screen.maxX - 286, y: screen.minY + 16))
         }
@@ -75,8 +76,23 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         errorSubscription = garden.$problem.compactMap { $0 }.sink { [weak self] _ in
             DispatchQueue.main.async { self?.showBook() }
         }
+        EnergyAudit.shared.visibility(home: false, book: false)
         if !UserDefaults.standard.bool(forKey: "homeHidden") { showHome() }
     }
+    func applicationWillTerminate(_ notification: Notification) {
+        EnergyAudit.shared.visibility(home: false, book: false)
+    }
+    private var homeTitle: String { gameText("Mosslet · Corner Home", "Mosslet · บ้านเล็ก") }
+    private var bookTitle: String { gameText("Mosslet · Home and Journal", "Mosslet · บ้านและสมุดบันทึก") }
+
+    func chooseLanguage(_ language: GameLanguage) {
+        LanguageSettings.shared.language = language
+        UserDefaults.standard.set(language.rawValue, forKey: "MossletLanguage")
+        home?.title = homeTitle
+        book?.title = bookTitle
+        garden?.clearFeedback()
+    }
+
     func showHome() {
         UserDefaults.standard.set(false, forKey: "homeHidden")
         NSApp.unhideWithoutActivation()
@@ -88,13 +104,14 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         home?.orderOut(nil)
         checkVisibility()
     }
-    func showBook() {
+    func showBook(_ page: Page = .habitat) {
         guard let garden else { return }
+        garden.page = page
         if book == nil {
             let window = NSWindow(
                 contentRect: NSRect(x: 0, y: 0, width: 610, height: 650),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-            window.title = "Mosslet · บ้านและสมุดบันทึก"
+            window.title = bookTitle
             window.isReleasedWhenClosed = false
             window.contentView = NSHostingView(rootView: JournalWindow(garden: garden))
             window.center()
@@ -112,7 +129,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return true
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
-    func windowWillClose(_ notification: Notification) { DispatchQueue.main.async { self.checkVisibility() } }
+    func windowWillClose(_ notification: Notification) {
+        // Drop the full journal view tree when only the corner house is in use.
+        if let window = notification.object as? NSWindow, window === book { book = nil }
+        DispatchQueue.main.async { self.checkVisibility() }
+    }
     @objc private func checkVisibility() {
         func visible(_ window: NSWindow?) -> Bool {
             guard awake, screenAwake, sessionActive, !NSApp.isHidden, let window else { return false }
@@ -151,11 +172,25 @@ struct MossletApp: App {
     @NSApplicationDelegateAdaptor(AppController.self) private var controller
     var body: some Scene {
         MenuBarExtra("Mosslet", systemImage: "leaf.fill") {
-            Button("แสดงบ้านเล็ก") { controller.showHome() }
-            Button("เก็บบ้านเล็ก") { controller.hideHome() }
-            Button("เปิดบ้านและสมุดบันทึก") { controller.showBook() }
+            Button(gameText("Show Corner Home", "แสดงบ้านเล็ก")) { controller.showHome() }
+            Button(gameText("Hide Corner Home", "เก็บบ้านเล็ก")) { controller.hideHome() }
+            Button(gameText("Open Home and Journal", "เปิดบ้านและสมุดบันทึก")) { controller.showBook() }
+            Button(Page.explore.title) { controller.showBook(.explore) }
+            Button(Page.guide.title) { controller.showBook(.guide) }
             Divider()
-            Button("ออกจาก Mosslet") { NSApp.terminate(nil) }.keyboardShortcut("q")
+            Picker(
+                gameText("Language", "ภาษา"),
+                selection: Binding(
+                    get: { LanguageSettings.shared.language },
+                    set: { controller.chooseLanguage($0) }
+                )
+            ) {
+                Text("English").tag(GameLanguage.english)
+                Text("ไทย").tag(GameLanguage.thai)
+            }
+            .pickerStyle(.menu)
+            Divider()
+            Button(gameText("Quit Mosslet", "ออกจาก Mosslet")) { NSApp.terminate(nil) }.keyboardShortcut("q")
         }
     }
 }

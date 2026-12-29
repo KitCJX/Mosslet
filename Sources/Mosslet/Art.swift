@@ -52,43 +52,59 @@ struct Portrait: View {
     var kind: Int
     var genes: Genes
     var size: CGFloat = 60
+    var mark: Mark = .plain
+    var path: PetLife.Path = .wild
     var body: some View {
         Art.image(Art.sprite(kind, genes, 0)).resizable().frame(width: size, height: size)
-            .accessibilityHidden(true)
+            .overlay {
+                if kind != 0 {
+                    Canvas { canvas, size in
+                        plumage(
+                            path, mark, x: size.width / 2, y: size.height / 2, unit: size.width / 40, canvas: &canvas)
+                    }
+                }
+            }.accessibilityHidden(true)
     }
 }
 struct Landscape: View {
     let pet: Pet
+    let estate: Estate
     let now: Date
-    var pose: Int = 0
-    var step: Int = 0
+    @ObservedObject var motion: SceneMotion
+
     var body: some View {
         let night = World.sleeping(at: now)
-        let background = Art.scenes[pet.habitat.rawValue + (night ? "-night" : "")]!
-        let kind = Art.kind(pet, at: now)
-        let sprite = Art.sprite(kind, pet.genes, pose)
+        let frame = motion.frame
         Canvas { context, size in
             EnergyAudit.shared.draws += 1
-            let sx = size.width / 240
-            let sy = size.height / 106
-            context.draw(Art.image(background), in: CGRect(origin: .zero, size: size))
-            let px = min(sx, sy)
-            let x = floor(size.width * 0.5) + CGFloat(step) * px
-            let floorY = floor(size.height * 0.89)
-            let shadow = CGRect(x: x - 14 * px, y: floorY - 3 * px, width: 28 * px, height: 4 * px)
-            context.fill(Path(ellipseIn: shadow), with: .color(.forest.opacity(0.24)))
-            let scale = px * 1.4
-            let lift = pose == 1 ? 2 * px : 0
-            context.draw(
-                Art.image(sprite),
-                in: CGRect(x: x - 20 * scale, y: floorY - 34 * scale - lift, width: 40 * scale, height: 40 * scale))
-            if pose == 2 {
-                context.draw(
-                    Text("z").font(.system(size: 7 * px, weight: .bold, design: .monospaced)).foregroundColor(.paper),
-                    at: CGPoint(x: x + 21 * px, y: floorY - 37 * px))
-            }
+            context.scaleBy(x: size.width / 240, y: size.height / 106)
+            let background = Art.scenes[pet.habitat.rawValue + (night ? "-night" : "")]!
+            context.draw(Art.image(background), in: CGRect(x: 0, y: 0, width: 240, height: 106))
+            sceneDetails(estate, pet: pet, now: now, frame: frame, canvas: &context)
+            let x = 120 + frame.stride
+            let shadow = CGRect(x: x - 14, y: 91, width: 28, height: 4)
+            context.fill(SwiftUI.Path(ellipseIn: shadow), with: .color(.forest.opacity(0.24)))
+            frame.actor(pet, at: now, center: x, floor: 94, scale: 1.4, sleeping: night, canvas: context)
         }
         .accessibilityLabel(
-            "\(pet.habitat.title) · \(pet.form?.title ?? pet.stage(at: now).title) · \(night ? "กลางคืน" : "กลางวัน")")
+            "\(pet.habitat.title) · \(pet.form?.title ?? pet.stage(at: now).title) · \(night ? gameText("Night", "กลางคืน") : gameText("Daytime", "กลางวัน"))"
+        )
+    }
+}
+
+struct LivePortrait: View {
+    let pet: Pet
+    let now: Date
+    @ObservedObject var motion: SceneMotion
+    var size: CGFloat = 60
+
+    var body: some View {
+        let frame = motion.frame
+        Canvas { context, size in
+            let pixel = size.width / 52
+            frame.actor(
+                pet, at: now, center: size.width / 2 + frame.stride / 6 * pixel, floor: 46 * pixel,
+                scale: pixel, sleeping: World.sleeping(at: now), canvas: context)
+        }.frame(width: size, height: size).accessibilityHidden(true)
     }
 }

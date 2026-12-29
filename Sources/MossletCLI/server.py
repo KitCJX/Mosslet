@@ -9,8 +9,8 @@ import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler
 
-READS = {"status", "mates", "journal", "family"}
-WRITES = {"feed": "food", "move": "habitat", "breed": "mate", "play": None, "clean": None}
+READS = {"world", "status", "mates", "journal", "family"}
+WRITES = {"do": "action", "feed": "food", "move": "habitat", "breed": "mate", "play": None, "clean": None}
 
 
 class Request(BaseHTTPRequestHandler):
